@@ -1,0 +1,10 @@
+{
+  "name": "wealthflow-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WealthFlow personal finance, Zerodha Coin MF live NAV, FD/RD & expense manager deployed on Vercel",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
