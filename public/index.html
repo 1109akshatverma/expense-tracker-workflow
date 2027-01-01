@@ -6,7 +6,7 @@
   <title>WealthFlow — Private Finance, Coin MF &amp; Expense Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
@@ -22,373 +22,1002 @@
     };
   </script>
   <style>
+    :root {
+      --bg-base: #eef5fc;
+      --card-bg: rgba(255, 255, 255, 0.80);
+      --card-border: rgba(186, 224, 253, 0.72);
+      --card-shadow: 0 10px 30px -12px rgba(14, 58, 110, 0.12), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      --header-bg: rgba(244, 249, 255, 0.78);
+      --modal-bg: rgba(255, 255, 255, 0.92);
+    }
+    html.dark {
+      --bg-base: #060e1f;
+      --card-bg: rgba(13, 25, 48, 0.72);
+      --card-border: rgba(148, 197, 255, 0.16);
+      --card-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.58), 0 1px 0 rgba(224, 242, 254, 0.08) inset;
+      --header-bg: rgba(7, 16, 35, 0.78);
+      --modal-bg: rgba(11, 22, 44, 0.94);
+    }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 10% -5%, rgba(125, 211, 252, 0.38), transparent 62%),
+        radial-gradient(ellipse 65% 45% at 92% 4%, rgba(253, 230, 138, 0.24), transparent 58%),
+        radial-gradient(ellipse 60% 50% at 50% 105%, rgba(199, 210, 254, 0.30), transparent 60%);
+      background-attachment: fixed;
+    }
+    html.dark body {
+      background-image:
+        radial-gradient(ellipse 80% 55% at 12% -6%, rgba(14, 116, 144, 0.32), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 88% 2%, rgba(217, 119, 6, 0.16), transparent 56%),
+        radial-gradient(ellipse 70% 55% at 50% 105%, rgba(67, 56, 202, 0.24), transparent 62%);
+    }
+
+    .frost-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .frost-header {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .frost-modal {
+      background: var(--modal-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 24px 60px -12px rgba(2, 12, 32, 0.42), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-winter {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(236, 246, 255, 0.84) 55%, rgba(254, 249, 235, 0.86) 100%);
+      border: 1px solid rgba(186, 224, 253, 0.85);
+      box-shadow: 0 16px 40px -16px rgba(12, 74, 110, 0.18), 0 1px 0 rgba(255, 255, 255, 0.95) inset;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    html.dark .hero-winter {
+      background: linear-gradient(135deg, rgba(14, 30, 58, 0.88) 0%, rgba(12, 42, 68, 0.78) 58%, rgba(42, 30, 22, 0.74) 100%);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(224, 242, 254, 0.14) inset;
+    }
+
+    .shimmer-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.55) 28%, rgba(251, 191, 36, 0.75) 50%, rgba(56, 189, 248, 0.55) 72%, transparent 100%);
+    }
+    .ny-badge {
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.92), rgba(253, 230, 138, 0.55));
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      color: #92400e;
+    }
+    html.dark .ny-badge {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      color: #fde68a;
+    }
+    .winter-input {
+      background: rgba(240, 247, 255, 0.72);
+      border: 1px solid rgba(186, 214, 242, 0.85);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .winter-input:focus {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+      outline: none;
+    }
+    html.dark .winter-input {
+      background: rgba(15, 30, 56, 0.65);
+      border: 1px solid rgba(148, 197, 255, 0.18);
+    }
+    html.dark .winter-input:focus {
+      background: rgba(17, 36, 68, 0.92);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+    .brand-mark {
+      background: linear-gradient(135deg, #0c4a6e 0%, #2563eb 58%, #38bdf8 100%);
+      box-shadow: 0 6px 18px -4px rgba(14, 116, 144, 0.45);
+    }
+    .btn-winter-primary {
+      background: linear-gradient(135deg, #0c4a6e 0%, #1d4ed8 58%, #0284c7 100%);
+      box-shadow: 0 6px 16px -6px rgba(2, 132, 199, 0.55);
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-winter-primary:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -8px rgba(2, 132, 199, 0.62);
+    }
+    .holding-card {
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .holding-card:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    .snowflake-wm {
+      pointer-events: none;
+      opacity: 0.08;
+      animation: spinVerySlow 60s linear infinite;
+    }
+    html.dark .snowflake-wm {
+      opacity: 0.11;
+    }
+    @keyframes spinVerySlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
     .fade-in {
-      animation: fadeIn 0.16s ease-out;
+      animation: fadeIn 0.2s ease-out;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(3px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake-wm { animation: none; }
+      .fade-in, .frost-modal { animation: none; }
+      .holding-card:hover, .btn-winter-primary:hover { transform: none; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 overflow-x-hidden">
+<body class="text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300 overflow-x-hidden">
 
-  <!-- ==================== PRIVATE AUTH GATE (SIGN IN / CREATE ACCOUNT) ==================== -->
-  <section id="authScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-6 fade-in">
-      <div class="text-center space-y-2">
-        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-md shadow-indigo-500/25">
-          <i data-lucide="lock" class="w-5 h-5"></i>
+  <!-- Gentle Ambient Snowfall Canvas -->
+  <canvas id="snowCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <!-- ==================== PRIVATE AUTH GATE (FULL-WIDTH FRIENDLY SPLIT SCREEN) ==================== -->
+  <section id="authScreen" class="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10">
+    <div class="relative w-full max-w-5xl frost-card rounded-3xl overflow-hidden fade-in grid grid-cols-1 lg:grid-cols-12">
+      <div class="shimmer-line lg:col-span-12 w-full"></div>
+
+      <!-- Left Welcome Showcase (Desktop) -->
+      <div class="hidden lg:flex lg:col-span-6 relative overflow-hidden p-10 flex-col justify-between bg-gradient-to-br from-sky-900 via-blue-900 to-slate-950 text-white">
+        <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-sky-400/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-20 -bottom-20 w-64 h-64 rounded-full bg-amber-300/15 blur-3xl pointer-events-none"></div>
+        <svg class="snowflake-wm absolute -right-12 bottom-6 w-52 h-52 text-sky-200" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="50" y1="6" x2="50" y2="94" />
+          <line x1="12" y1="28" x2="88" y2="72" />
+          <line x1="12" y1="72" x2="88" y2="28" />
+          <polyline points="42,16 50,24 58,16" />
+          <polyline points="42,84 50,76 58,84" />
+          <polyline points="20,24 27,36 16,38" />
+          <polyline points="80,76 73,64 84,62" />
+          <polyline points="20,76 27,64 16,62" />
+          <polyline points="80,24 73,36 84,38" />
+          <circle cx="50" cy="50" r="8" />
+        </svg>
+
+        <div class="relative space-y-6">
+          <div class="flex items-center gap-3">
+            <div class="relative w-11 h-11 rounded-2xl bg-white/15 border border-white/25 backdrop-blur flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5 text-sky-100"></i>
+              <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-300 ring-2 ring-sky-900"></span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-lg tracking-tight">WealthFlow</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-300/20 border border-amber-300/40 text-amber-200">2027</span>
+              </div>
+              <p class="text-[11px] text-sky-200/80">Personal Finance Dashboard</p>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-4">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-300/15 border border-amber-300/35 text-amber-200">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              Happy New Year 2027
+            </span>
+            <h2 class="text-3xl font-extrabold tracking-tight leading-tight">Your money, clearly organized for the year ahead.</h2>
+            <p class="text-sm text-sky-100/75 leading-relaxed max-w-md">
+              Track your Zerodha Coin mutual funds with official AMFI NAVs, watch FDs &amp; RDs accrue automatically, and keep monthly expenses effortlessly on budget.
+            </p>
+          </div>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">WealthFlow</h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Private portfolio, Coin MF &amp; expense vault</p>
+
+        <div class="relative grid grid-cols-1 gap-3 pt-8">
+          <div class="flex items-center gap-3 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 backdrop-blur-sm">
+            <div class="w-8 h-8 rounded-xl bg-sky-400/20 flex items-center justify-center shrink-0">
+              <i data-lucide="trending-up" class="w-4 h-4 text-sky-200"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-white">Official AMFI Live NAVs</p>
+              <p class="text-[11px] text-sky-200/75">Direct Plan Growth • Updated straight from AMFI</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 backdrop-blur-sm">
+            <div class="w-8 h-8 rounded-xl bg-amber-300/20 flex items-center justify-center shrink-0">
+              <i data-lucide="landmark" class="w-4 h-4 text-amber-200"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-white">Auto-Accruing Deposits</p>
+              <p class="text-[11px] text-sky-200/75">Daily compound estimates for FD &amp; RD holdings</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 backdrop-blur-sm">
+            <div class="w-8 h-8 rounded-xl bg-emerald-400/20 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-200"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-white">Private &amp; Secure Vault</p>
+              <p class="text-[11px] text-sky-200/75">Synced privately to your own account</p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Mode Switch -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
-        <button id="authTabLogin" type="button" class="py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all">
-          Sign In
-        </button>
-        <button id="authTabRegister" type="button" class="py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all">
-          Create Account
-        </button>
-      </div>
-
-      <form id="authForm" class="space-y-4">
-        <div id="authNameWrap" class="hidden">
-          <label for="authName" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
-          <input id="authName" type="text" autocomplete="name" placeholder="Your name" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <!-- Right Auth Form Panel -->
+      <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center space-y-6">
+        <div class="text-center lg:text-left space-y-2.5">
+          <div class="flex justify-center lg:hidden">
+            <span class="ny-badge inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full tracking-wide">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              Happy New Year 2027
+            </span>
+          </div>
+          <div class="relative w-12 h-12 rounded-2xl brand-mark text-white flex items-center justify-center mx-auto lg:hidden">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+            <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-300 ring-2 ring-white dark:ring-slate-900"></span>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-sky-900 via-blue-700 to-sky-600 dark:from-sky-100 dark:via-white dark:to-amber-200 bg-clip-text text-transparent">Welcome to WealthFlow</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300/80 mt-1">Sign in to open your private finance dashboard.</p>
+          </div>
         </div>
 
-        <div>
-          <label for="authUsername" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Username</label>
-          <input id="authUsername" type="text" required autocomplete="username" placeholder="e.g., paras" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <!-- Mode Switch -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-sky-100/70 dark:bg-slate-800/75 rounded-xl border border-sky-200/60 dark:border-slate-700/60">
+          <button id="authTabLogin" type="button" class="py-2.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all">
+            Sign In
+          </button>
+          <button id="authTabRegister" type="button" class="py-2.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all">
+            Create Account
+          </button>
         </div>
 
-        <div>
-          <label for="authPassword" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Password</label>
-          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <form id="authForm" class="space-y-4">
+          <div id="authNameWrap" class="hidden">
+            <label for="authName" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Full Name</label>
+            <input id="authName" type="text" autocomplete="name" placeholder="Your name" class="w-full rounded-xl winter-input px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <label for="authUsername" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Username</label>
+            <input id="authUsername" type="text" required autocomplete="username" placeholder="e.g., paras" class="w-full rounded-xl winter-input px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <label for="authPassword" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Password</label>
+            <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters" class="w-full rounded-xl winter-input px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <p id="authError" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50/90 dark:bg-rose-950/60 border border-rose-200/70 dark:border-rose-900/60 px-3 py-2 rounded-xl"></p>
+
+          <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl btn-winter-primary text-white text-sm font-semibold">
+            Sign In
+          </button>
+        </form>
+
+        <div class="pt-4 border-t border-sky-200/60 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span id="authModeHint">Checking storage mode...</span>
+          <span class="inline-flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i> Private</span>
         </div>
-
-        <p id="authError" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 px-3 py-2 rounded-xl"></p>
-
-        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
-          Sign In
-        </button>
-      </form>
-
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-        <span id="authModeHint">Checking storage mode...</span>
-        <span class="inline-flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i> Private</span>
       </div>
     </div>
   </section>
 
-  <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
-  <div id="appShell" class="hidden">
-    <!-- Clean Minimal Header -->
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200/80 dark:border-slate-800">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0">
-            <i data-lucide="wallet" class="w-4 h-4"></i>
+  <!-- ==================== MAIN FULL-WIDTH AUTHENTICATED APP ==================== -->
+  <div id="appShell" class="hidden relative z-10 min-h-screen w-full lg:flex">
+
+    <!-- Desktop Frosted Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 sticky top-0 h-screen frost-header border-b-0 border-r border-sky-200/70 dark:border-slate-800/80 p-5 justify-between overflow-y-auto">
+      <div class="space-y-7">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 px-1">
+          <div class="relative w-10 h-10 rounded-xl brand-mark flex items-center justify-center text-white shrink-0">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+            <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-white dark:ring-slate-900"></span>
           </div>
-          <div class="min-w-0 hidden sm:block">
-            <span class="font-bold text-sm tracking-tight block leading-none">WealthFlow</span>
-            <span id="userGreeting" class="text-[11px] text-slate-400 truncate block mt-0.5">Private Vault</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 leading-none">
+              <span class="font-extrabold text-base tracking-tight">WealthFlow</span>
+              <span class="ny-badge text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">2027</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Winter Edition</p>
           </div>
         </div>
 
-        <!-- Simple 3-Tab Pill Navigation -->
-        <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" aria-label="Main navigation">
-          <button data-tab="portfolio" type="button" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
-            Portfolio
+        <!-- Primary Navigation -->
+        <nav class="space-y-1.5" aria-label="Sidebar navigation">
+          <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Workspace</p>
+          <button data-tab="portfolio" type="button" class="side-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="pie-chart" class="w-4 h-4"></i>
+              <span>Portfolio</span>
+            </span>
+            <span id="sidePortfolioBadge" class="tabular text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100/80 dark:bg-slate-800 text-sky-700 dark:text-sky-200">0</span>
           </button>
-          <button data-tab="expenses" type="button" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
-            Expenses
+          <button data-tab="expenses" type="button" class="side-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="receipt" class="w-4 h-4"></i>
+              <span>Expenses</span>
+            </span>
+            <span id="sideExpensesBadge" class="tabular text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300">₹0</span>
           </button>
-          <button data-tab="savings" type="button" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
-            Savings
+          <button data-tab="savings" type="button" class="side-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+              <span>Savings</span>
+            </span>
+            <span id="sideSavingsBadge" class="tabular text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">0%</span>
           </button>
         </nav>
 
-        <div class="flex items-center gap-1 shrink-0">
-          <span id="cloudSyncPill" class="hidden md:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mr-1">
-            Saved
-          </span>
-          <button id="themeToggleBtn" type="button" aria-label="Toggle dark mode" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            <i data-lucide="moon" class="w-4 h-4"></i>
+        <!-- Quick Actions -->
+        <div class="space-y-1.5">
+          <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Quick Actions</p>
+          <button data-action="add-mf" type="button" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-sky-100/80 dark:hover:bg-slate-800/80 transition-colors">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+            <span>Add Mutual Fund</span>
           </button>
-          <button id="openDataModalBtn" type="button" aria-label="Backup and settings" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            <i data-lucide="settings" class="w-4 h-4"></i>
+          <button data-action="add-fd" type="button" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-sky-100/80 dark:hover:bg-slate-800/80 transition-colors">
+            <i data-lucide="landmark" class="w-4 h-4 text-amber-500"></i>
+            <span>Add FD / RD</span>
           </button>
-          <button id="logoutBtn" type="button" aria-label="Sign out" title="Sign out" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
+          <button data-action="add-expense" type="button" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-sky-100/80 dark:hover:bg-slate-800/80 transition-colors">
+            <i data-lucide="minus-circle" class="w-4 h-4 text-rose-500"></i>
+            <span>Log an Expense</span>
           </button>
         </div>
       </div>
-    </header>
 
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6 pb-16">
+      <!-- Bottom Sidebar Info & User Card -->
+      <div class="space-y-3 pt-4">
+        <div class="rounded-2xl bg-white/65 dark:bg-slate-900/60 border border-sky-200/70 dark:border-slate-700/60 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              AMFI Feed
+            </span>
+            <span class="ny-badge text-[9px] font-bold px-1.5 py-0.5 rounded-full">LIVE</span>
+          </div>
+          <p id="sideNavSyncStatus" class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Using your entered NAVs</p>
+          <button data-action="refresh-nav" type="button" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-semibold text-sky-700 dark:text-sky-200 bg-sky-100/80 dark:bg-sky-950/70 border border-sky-200/70 dark:border-sky-800/70 hover:bg-sky-200/70 dark:hover:bg-sky-900/70 flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            <span>Refresh NAV</span>
+          </button>
+        </div>
 
-      <!-- ==================== TAB 1: PORTFOLIO (COIN MF + FD/RD) ==================== -->
-      <section id="view-portfolio" class="view-panel fade-in space-y-5">
+        <div class="rounded-2xl bg-white/65 dark:bg-slate-900/60 border border-sky-200/70 dark:border-slate-700/60 p-3 space-y-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="sidebarAvatar" class="w-8 h-8 rounded-full brand-mark text-white text-xs font-bold flex items-center justify-center shrink-0">W</div>
+            <div class="min-w-0 flex-1">
+              <p id="sidebarUserGreeting" class="text-xs font-bold text-slate-900 dark:text-white truncate">Private Vault</p>
+              <p id="sidebarSyncPill" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Saved</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-1 pt-2 border-t border-sky-100/90 dark:border-slate-800/80">
+            <button id="sideSnowToggleBtn" data-action="toggle-snow" type="button" title="Toggle snowfall" class="flex items-center justify-center p-2 rounded-lg text-sky-600 dark:text-sky-300 hover:bg-sky-100/80 dark:hover:bg-slate-800 transition-colors">
+              <i data-lucide="snowflake" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="sideThemeToggleBtn" data-action="toggle-theme" type="button" title="Switch light / midnight theme" class="flex items-center justify-center p-2 rounded-lg text-slate-600 dark:text-amber-300 hover:bg-sky-100/80 dark:hover:bg-slate-800 transition-colors">
+              <i id="sideThemeIcon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-action="open-settings" type="button" title="Account & backup" class="flex items-center justify-center p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-sky-100/80 dark:hover:bg-slate-800 transition-colors">
+              <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-action="logout" type="button" title="Sign out" class="flex items-center justify-center p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-rose-600 hover:bg-rose-50/80 dark:hover:bg-rose-950/50 transition-colors">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
 
-        <!-- Coin-Style Summary Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Portfolio Value</span>
-              <span id="navSyncBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-                Syncing live NAV...
+    <!-- Right Full-Width Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Mobile / Tablet Sticky Header (Hidden on Desktop where Sidebar lives) -->
+      <header class="lg:hidden sticky top-0 z-30 frost-header">
+        <div class="shimmer-line w-full"></div>
+        <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="relative w-8 h-8 rounded-xl brand-mark flex items-center justify-center text-white shrink-0">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+              <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-300 ring-2 ring-white dark:ring-slate-900"></span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1 leading-none">
+                <span class="font-extrabold text-sm tracking-tight">WealthFlow</span>
+                <span class="ny-badge text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">2027</span>
+              </div>
+              <span id="userGreeting" class="text-[10px] text-slate-500 dark:text-slate-400 truncate block mt-0.5">Private Vault</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button id="snowToggleBtn" type="button" aria-label="Toggle snowfall" title="Toggle snowfall" class="p-2 rounded-lg text-sky-600 dark:text-sky-300 hover:bg-sky-100/80 dark:hover:bg-slate-800 transition-colors">
+              <i data-lucide="snowflake" class="w-4 h-4"></i>
+            </button>
+            <button id="themeToggleBtn" type="button" aria-label="Toggle dark mode" title="Switch light / midnight theme" class="p-2 rounded-lg text-slate-600 dark:text-amber-300 hover:bg-sky-100/80 dark:hover:bg-slate-800 transition-colors">
+              <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+            <button id="openDataModalBtn" type="button" aria-label="Backup and settings" title="Account & backup" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-sky-100/80 dark:hover:bg-slate-800 transition-colors">
+              <i data-lucide="settings" class="w-4 h-4"></i>
+            </button>
+            <button id="logoutBtn" type="button" aria-label="Sign out" title="Sign out" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-rose-600 hover:bg-rose-50/80 dark:hover:bg-rose-950/50 transition-colors">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Pill Navigation -->
+        <div class="px-4 pb-2.5">
+          <nav class="grid grid-cols-3 bg-sky-100/75 dark:bg-slate-800/75 border border-sky-200/70 dark:border-slate-700/60 p-1 rounded-xl" aria-label="Main navigation">
+            <button data-tab="portfolio" type="button" class="tab-btn py-1.5 rounded-lg text-xs font-semibold transition-all">
+              Portfolio
+            </button>
+            <button data-tab="expenses" type="button" class="tab-btn py-1.5 rounded-lg text-xs font-semibold transition-all">
+              Expenses
+            </button>
+            <button data-tab="savings" type="button" class="tab-btn py-1.5 rounded-lg text-xs font-semibold transition-all">
+              Savings
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <!-- Desktop Slim Top Welcome Bar -->
+      <div class="hidden lg:block sticky top-0 z-20 frost-header">
+        <div class="shimmer-line w-full"></div>
+        <div class="w-full max-w-[1600px] mx-auto px-6 xl:px-10 py-3.5 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">Portfolio Overview</h1>
+            <p id="pageSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Happy New Year 2027 • Track your Coin mutual funds, FDs &amp; RDs in one calm view.</p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="cloudSyncPill" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-white/75 dark:bg-slate-800/75 border border-sky-200/70 dark:border-slate-700/60 text-slate-600 dark:text-slate-300">
+              Saved
+            </span>
+            <span class="ny-badge inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              2027
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Spacious Main Workspace -->
+      <main class="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 xl:px-10 py-5 lg:py-7 pb-16 space-y-6">
+
+        <!-- ==================== TAB 1: PORTFOLIO (BENTO DASHBOARD) ==================== -->
+        <section id="view-portfolio" class="view-panel fade-in space-y-6">
+
+          <!-- Top Bento Row: Hero Card (8 cols) + Allocation Donut (4 cols) -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="xl:col-span-8 hero-winter rounded-3xl p-5 sm:p-7 flex flex-col justify-between">
+              <div class="shimmer-line absolute top-0 left-0 right-0"></div>
+              <!-- Subtle Decorative Snowflake Watermark -->
+              <svg class="snowflake-wm absolute -right-10 -bottom-10 w-52 h-52 text-sky-500 dark:text-sky-200" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="50" y1="6" x2="50" y2="94" />
+                <line x1="12" y1="28" x2="88" y2="72" />
+                <line x1="12" y1="72" x2="88" y2="28" />
+                <polyline points="42,16 50,24 58,16" />
+                <polyline points="42,84 50,76 58,84" />
+                <polyline points="20,24 27,36 16,38" />
+                <polyline points="80,76 73,64 84,62" />
+                <polyline points="20,76 27,64 16,62" />
+                <polyline points="80,24 73,36 84,38" />
+                <circle cx="50" cy="50" r="8" />
+              </svg>
+
+              <div>
+                <div class="relative flex flex-wrap items-center justify-between gap-2 mb-6">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-800/75 dark:text-sky-200/80">Total Portfolio Value</span>
+                    <span id="navSyncBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/75 dark:bg-slate-800/80 border border-sky-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                      Manual / Saved NAV
+                    </span>
+                  </div>
+                  <button id="refreshAllNavBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-sky-700 dark:text-sky-200 bg-white/85 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/70 hover:bg-sky-50 dark:hover:bg-sky-900/60 shadow-sm transition-colors">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Update Today's NAV</span>
+                  </button>
+                </div>
+
+                <div class="relative grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+                  <div>
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-300/80">Current Value</p>
+                    <p id="portCurrentVal" class="tabular text-3xl sm:text-4xl xl:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-white mt-1 leading-none">₹0</p>
+                  </div>
+                  <div class="sm:border-l sm:border-sky-200/60 dark:sm:border-slate-700/60 sm:pl-6">
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-300/80">Total Invested</p>
+                    <p id="portInvestedVal" class="tabular text-2xl sm:text-2xl font-bold text-slate-700 dark:text-slate-200 mt-1.5">₹0</p>
+                  </div>
+                  <div class="sm:border-l sm:border-sky-200/60 dark:sm:border-slate-700/60 sm:pl-6">
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-300/80">Total P&amp;L</p>
+                    <p id="portPnlVal" class="tabular text-xl sm:text-2xl font-bold mt-1.5">₹0</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Row -->
+              <div class="relative flex flex-wrap items-center justify-between gap-3 mt-7 pt-5 border-t border-sky-200/70 dark:border-slate-700/60">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button id="addMfBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl btn-winter-primary text-white text-xs sm:text-sm font-semibold">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add Mutual Fund
+                  </button>
+                  <button id="addFdBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-50 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                    <i data-lucide="landmark" class="w-4 h-4"></i> Add FD / RD
+                  </button>
+                  <button id="addOtherBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/75 dark:bg-slate-800/70 border border-sky-200/80 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold transition-colors">
+                    + Other
+                  </button>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/65 dark:bg-slate-900/50 border border-sky-200/60 dark:border-slate-700/60">
+                  <i data-lucide="repeat" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-300"></i>
+                  <p id="portSipSummary" class="tabular text-xs font-semibold text-slate-700 dark:text-slate-200">Monthly SIP / RD: ₹0</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Asset Allocation Donut Card -->
+            <div class="xl:col-span-4 frost-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Asset Mix</h2>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Live allocation breakdown</p>
+                </div>
+                <span class="p-2 rounded-xl bg-sky-100/80 dark:bg-slate-800/80 text-sky-700 dark:text-sky-300">
+                  <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div id="assetMixBody" class="flex items-center gap-5 my-auto"></div>
+            </div>
+          </div>
+
+          <!-- Always-Visible Live 5-Fund AMFI Market Watch Strip -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Your 5 Coin Funds</h2>
+                <span class="ny-badge text-[10px] font-bold px-2 py-0.5 rounded-full">Direct Growth</span>
+              </div>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">Tap any fund card to record a SIP or update its NAV</span>
+            </div>
+            <div id="fundTickerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3"></div>
+          </div>
+
+          <!-- Holdings Header & Filter Bar -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 flex-wrap">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Your Holdings</h2>
+                <div id="holdingFilterPills" class="flex items-center gap-1.5 flex-wrap">
+                  <button data-filter="all" type="button" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">All</button>
+                  <button data-filter="mf" type="button" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Mutual Funds</button>
+                  <button data-filter="deposit" type="button" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">FD / RD</button>
+                  <button data-filter="other" type="button" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Other</button>
+                </div>
+              </div>
+              <span id="holdingCountLabel" class="text-xs font-medium text-slate-500 dark:text-slate-400">0 holdings</span>
+            </div>
+
+            <!-- Responsive Multi-Column Holdings Grid -->
+            <div id="holdingsList" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: EXPENSES (WIDE 2-COLUMN WORKSPACE) ==================== -->
+        <section id="view-expenses" class="view-panel hidden fade-in space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Monthly Budget Card -->
+            <div class="xl:col-span-5 frost-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-wider text-sky-800/70 dark:text-sky-200/75">Monthly Expenditure</p>
+                  <p id="expMonthTotal" class="tabular text-3xl sm:text-4xl font-extrabold mt-1">₹0</p>
+                </div>
+                <select id="expMonthSelect" aria-label="Select month" class="winter-input rounded-xl px-3 py-2 text-xs sm:text-sm font-medium">
+                  <option value="2027-01">January 2027</option>
+                  <option value="2026-12">December 2026</option>
+                  <option value="2026-11">November 2026</option>
+                  <option value="2026-10">October 2026</option>
+                  <option value="all">All Months</option>
+                </select>
+              </div>
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span id="expCountMeta" class="text-slate-500 dark:text-slate-400 font-medium">0 entries</span>
+                  <button id="editBudgetBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/75 dark:bg-slate-800/75 border border-sky-200/80 dark:border-slate-700 text-xs font-semibold hover:bg-white dark:hover:bg-slate-800 transition-colors tabular inline-flex items-center gap-1.5">
+                    <i data-lucide="pencil" class="w-3 h-3"></i>
+                    Budget: <span id="budgetChipVal">₹40,000</span>
+                  </button>
+                </div>
+                <div class="w-full h-3 bg-sky-100/90 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="expBudgetBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <p id="expBudgetHint" class="text-xs text-slate-500 dark:text-slate-400"></p>
+              </div>
+            </div>
+
+            <!-- Roomy Quick-Add Expense Form -->
+            <form id="inlineExpenseForm" class="xl:col-span-7 frost-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add an Expense</h2>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Quickly log spending to keep your budget on track</p>
+                </div>
+                <span class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-500">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                <div class="sm:col-span-2 lg:col-span-6">
+                  <label for="expTitle" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Description</label>
+                  <input id="expTitle" type="text" required placeholder="e.g., Groceries, Rent, Coffee" class="w-full rounded-xl winter-input px-3.5 py-2.5 text-sm" />
+                </div>
+                <div class="lg:col-span-3">
+                  <label for="expAmount" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Amount (₹)</label>
+                  <input id="expAmount" type="number" min="1" step="any" required placeholder="e.g., 1200" class="w-full rounded-xl winter-input px-3 py-2.5 text-sm tabular" />
+                </div>
+                <div class="lg:col-span-3">
+                  <label for="expDate" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Date</label>
+                  <input id="expDate" type="date" required class="w-full rounded-xl winter-input px-2.5 py-2.5 text-sm" />
+                </div>
+                <div class="sm:col-span-2 lg:col-span-8">
+                  <label for="expCategory" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Category</label>
+                  <select id="expCategory" class="w-full rounded-xl winter-input px-3 py-2.5 text-sm">
+                    <option value="Food & Groceries">Food &amp; Groceries</option>
+                    <option value="Housing & Rent">Housing &amp; Rent</option>
+                    <option value="Bills & Utilities">Bills &amp; Utilities</option>
+                    <option value="Travel & Fuel">Travel &amp; Fuel</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Health">Health</option>
+                    <option value="EMI / Loans">EMI / Loans</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-4 flex items-end">
+                  <button type="submit" class="w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold py-2.5 px-4 shadow-sm transition-colors">
+                    + Add Expense
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Expense History -->
+            <div class="xl:col-span-8 frost-card rounded-3xl overflow-hidden">
+              <div class="px-5 sm:px-6 py-4 border-b border-sky-200/60 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-900 dark:text-white">Expense History</span>
+                <select id="expFilterCat" aria-label="Filter category" class="winter-input text-xs rounded-xl px-3 py-1.5 font-medium">
+                  <option value="all">All Categories</option>
+                  <option value="Food & Groceries">Food &amp; Groceries</option>
+                  <option value="Housing & Rent">Housing &amp; Rent</option>
+                  <option value="Bills & Utilities">Bills &amp; Utilities</option>
+                  <option value="Travel & Fuel">Travel &amp; Fuel</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Health">Health</option>
+                  <option value="EMI / Loans">EMI / Loans</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div id="expensesList" class="divide-y divide-sky-100/90 dark:divide-slate-800/80 px-5 sm:px-6"></div>
+            </div>
+
+            <!-- Category Breakdown Card -->
+            <div class="xl:col-span-4 frost-card rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">By Category</h2>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Where your money went</p>
+                </div>
+                <span class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-300">
+                  <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div id="expCategoryBreakdown" class="space-y-3.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: SAVINGS & MONTHLY SUMMARY ==================== -->
+        <section id="view-savings" class="view-panel hidden fade-in space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="frost-card rounded-3xl p-5 sm:p-6 flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Monthly Income</p>
+                <p id="savIncomeTotal" class="tabular text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5">₹0</p>
+              </div>
+              <span class="p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
               </span>
             </div>
-            <button id="refreshAllNavBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Update Today's NAV</span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-            <div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Current Value</p>
-              <p id="portCurrentVal" class="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5">₹0</p>
+            <div class="frost-card rounded-3xl p-5 sm:p-6 flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Monthly Expenses</p>
+                <p id="savExpenseTotal" class="tabular text-3xl font-extrabold text-rose-600 dark:text-rose-400 mt-1.5">₹0</p>
+              </div>
+              <span class="p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
+                <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+              </span>
             </div>
-            <div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Invested</p>
-              <p id="portInvestedVal" class="text-xl sm:text-2xl font-semibold text-slate-700 dark:text-slate-200 mt-0.5">₹0</p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Total P&amp;L</p>
-              <p id="portPnlVal" class="text-xl sm:text-2xl font-bold mt-0.5">₹0</p>
-            </div>
-          </div>
-
-          <!-- Simple Action Row -->
-          <div class="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="addMfBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                <i data-lucide="plus" class="w-4 h-4"></i> Add Mutual Fund
-              </button>
-              <button id="addFdBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                <i data-lucide="landmark" class="w-4 h-4"></i> Add FD / RD
-              </button>
-              <button id="addOtherBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition-colors">
-                + Other
-              </button>
-            </div>
-            <p id="portSipSummary" class="text-xs font-medium text-slate-500 dark:text-slate-400">Monthly SIP / RD: ₹0</p>
-          </div>
-        </div>
-
-        <!-- Filter Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="holdingFilterPills" class="flex items-center gap-1.5 flex-wrap">
-            <button data-filter="all" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold">All</button>
-            <button data-filter="mf" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold">Mutual Funds</button>
-            <button data-filter="deposit" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold">FD / RD</button>
-            <button data-filter="other" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold">Other</button>
-          </div>
-          <span id="holdingCountLabel" class="text-xs text-slate-400">0 holdings</span>
-        </div>
-
-        <!-- Clean Coin-Style Holdings List -->
-        <div id="holdingsList" class="space-y-3"></div>
-      </section>
-
-      <!-- ==================== TAB 2: EXPENSES ==================== -->
-      <section id="view-expenses" class="view-panel hidden fade-in space-y-5">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Monthly Expenditure</p>
-              <p id="expMonthTotal" class="text-2xl sm:text-3xl font-bold mt-0.5">₹0</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <select id="expMonthSelect" aria-label="Select month" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="2026-12">December 2026</option>
-                <option value="2026-11">November 2026</option>
-                <option value="2026-10">October 2026</option>
-                <option value="all">All Months</option>
-              </select>
-              <button id="editBudgetBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
-                Budget: <span id="budgetChipVal">₹40,000</span>
-              </button>
+            <div class="hero-winter rounded-3xl p-5 sm:p-6 flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-sky-800/75 dark:text-sky-200/80">Net Monthly Savings</p>
+                <p id="savNetTotal" class="tabular text-3xl font-extrabold text-sky-800 dark:text-sky-200 mt-1.5">₹0</p>
+                <p id="savRateText" class="text-xs font-medium text-slate-500 dark:text-slate-300/80 mt-1 tabular">0% saved</p>
+              </div>
+              <span class="p-2.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-slate-700/60">
+                <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+              </span>
             </div>
           </div>
-          <div>
-            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div id="expBudgetBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="xl:col-span-7 space-y-5">
+              <form id="inlineIncomeForm" class="frost-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add Monthly Income</h2>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Salary, dividends, freelance payouts &amp; more</p>
+                  </div>
+                  <span class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+                    <i data-lucide="wallet-cards" class="w-4 h-4"></i>
+                  </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div class="sm:col-span-5">
+                    <label for="incSource" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Source</label>
+                    <input id="incSource" type="text" required placeholder="e.g., Salary, Freelance" class="w-full rounded-xl winter-input px-3.5 py-2.5 text-sm" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="incAmount" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Amount (₹)</label>
+                    <input id="incAmount" type="number" min="1" step="any" required placeholder="e.g., 75000" class="w-full rounded-xl winter-input px-3 py-2.5 text-sm tabular" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label for="incDate" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Date</label>
+                    <input id="incDate" type="date" required class="w-full rounded-xl winter-input px-2.5 py-2.5 text-sm" />
+                  </div>
+                  <div class="sm:col-span-12 flex justify-end">
+                    <button type="submit" class="w-full sm:w-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2.5 px-6 shadow-sm transition-colors">
+                      + Add Income
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <div class="frost-card rounded-3xl p-5 sm:p-6">
+                <h3 class="text-sm font-bold mb-3">Income Entries</h3>
+                <div id="incomeList" class="divide-y divide-sky-100/90 dark:divide-slate-800/80"></div>
+              </div>
             </div>
-            <p id="expBudgetHint" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5"></p>
-          </div>
-        </div>
 
-        <form id="inlineExpenseForm" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Add an Expense</p>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="expTitle" type="text" required placeholder="What did you spend on? (e.g., Groceries, Rent)" class="sm:col-span-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <input id="expAmount" type="number" min="1" step="any" required placeholder="Amount (₹)" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <select id="expCategory" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="Food & Groceries">Food &amp; Groceries</option>
-              <option value="Housing & Rent">Housing &amp; Rent</option>
-              <option value="Bills & Utilities">Bills &amp; Utilities</option>
-              <option value="Travel & Fuel">Travel &amp; Fuel</option>
-              <option value="Shopping">Shopping</option>
-              <option value="Health">Health</option>
-              <option value="EMI / Loans">EMI / Loans</option>
-              <option value="Other">Other</option>
-            </select>
-            <input id="expDate" type="date" required class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="submit" class="sm:col-span-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold py-2 px-3 shadow-sm transition-colors">
-              + Add
-            </button>
+            <div class="xl:col-span-5 frost-card rounded-3xl p-5 sm:p-6 h-fit">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold">Where Your Money Is Parked</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Across platforms &amp; deposits</p>
+                </div>
+                <span class="p-2 rounded-xl bg-sky-100/80 dark:bg-slate-800/80 text-sky-700 dark:text-sky-300">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div id="whereInvestedList" class="space-y-4"></div>
+            </div>
           </div>
-        </form>
+        </section>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Expense History</span>
-            <select id="expFilterCat" aria-label="Filter category" class="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1">
-              <option value="all">All Categories</option>
-              <option value="Food & Groceries">Food &amp; Groceries</option>
-              <option value="Housing & Rent">Housing &amp; Rent</option>
-              <option value="Bills & Utilities">Bills &amp; Utilities</option>
-              <option value="Travel & Fuel">Travel &amp; Fuel</option>
-              <option value="Shopping">Shopping</option>
-              <option value="Health">Health</option>
-              <option value="EMI / Loans">EMI / Loans</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div id="expensesList" class="divide-y divide-slate-100 dark:divide-slate-800 px-5"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: SAVINGS & MONTHLY SUMMARY ==================== -->
-      <section id="view-savings" class="view-panel hidden fade-in space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Monthly Income</p>
-            <p id="savIncomeTotal" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">₹0</p>
-          </div>
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Monthly Expenses</p>
-            <p id="savExpenseTotal" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">₹0</p>
-          </div>
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Net Monthly Savings</p>
-            <p id="savNetTotal" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">₹0</p>
-            <p id="savRateText" class="text-xs text-slate-400 mt-0.5">0% saved</p>
-          </div>
-        </div>
-
-        <form id="inlineIncomeForm" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Add Monthly Income</p>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="incSource" type="text" required placeholder="Source (e.g., Salary, Freelance, Dividend)" class="sm:col-span-5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <input id="incAmount" type="number" min="1" step="any" required placeholder="Amount (₹)" class="sm:col-span-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <input id="incDate" type="date" required class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="submit" class="sm:col-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2 px-3 shadow-sm transition-colors">
-              + Add
-            </button>
-          </div>
-        </form>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <h3 class="text-sm font-bold mb-3">Income Entries</h3>
-            <div id="incomeList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <h3 class="text-sm font-bold mb-3">Where Your Money Is Parked</h3>
-            <div id="whereInvestedList" class="space-y-3"></div>
-          </div>
-        </div>
-      </section>
-
-    </main>
+      </main>
+    </div>
   </div>
 
-  <!-- ==================== MODAL 1: ADD / EDIT MUTUAL FUND (ONLY YOUR 5 COIN FUNDS) ==================== -->
-  <div id="mfModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+  <!-- ==================== MODAL 1: ADD / EDIT MUTUAL FUND (EXACT SIP / PURCHASE NAV LEDGER) ==================== -->
+  <div id="mfModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-md p-4">
+    <div class="frost-modal rounded-3xl max-w-xl w-full p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="mfModalTitle" class="font-bold text-base">Add Mutual Fund</h3>
-        <button data-close="mfModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <div>
+          <h3 id="mfModalTitle" class="font-bold text-base">Add Mutual Fund</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Enter the amount &amp; exact NAV when you invested — no auto-overwrite</p>
+        </div>
+        <button data-close="mfModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-sky-100/80 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <form id="mfForm" class="space-y-4">
         <input type="hidden" id="mfEditId" />
+        <input type="hidden" id="mfCalcMode" value="entries" />
 
-        <div>
-          <label for="mfFundSelect" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Select Mutual Fund (Direct Plan - Growth) *</label>
-          <select id="mfFundSelect" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="">-- Choose one of your 5 funds --</option>
-          </select>
-        </div>
-
-        <div id="mfNavCard" class="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 p-3.5 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p id="mfSelectedName" class="text-xs font-bold text-indigo-950 dark:text-indigo-100 truncate">Choose a fund above</p>
-            <p id="mfSelectedMeta" class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80 mt-0.5">Auto-fetches latest AMFI unit price</p>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-8">
+            <label for="mfFundSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Select Mutual Fund (Direct Plan - Growth) *</label>
+            <select id="mfFundSelect" required class="w-full rounded-xl winter-input px-3.5 py-2.5 text-sm font-medium">
+              <option value="">-- Choose one of your 5 funds --</option>
+            </select>
           </div>
-          <div class="text-right shrink-0">
-            <p class="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">Today's NAV</p>
-            <p id="mfLiveNavDisplay" class="text-base font-bold text-indigo-900 dark:text-white">--</p>
+          <div class="sm:col-span-4">
+            <label for="mfPlatform" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">App / Platform</label>
+            <input id="mfPlatform" type="text" value="Zerodha Coin" placeholder="Zerodha Coin" class="w-full rounded-xl winter-input px-3.5 py-2.5 text-sm" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="mfUnits" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Units Held (from Coin) *</label>
-            <input id="mfUnits" type="number" min="0.0001" step="any" required placeholder="e.g., 1250.50" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <!-- Current NAV Reference (User-controlled, editable) -->
+        <div class="rounded-2xl bg-sky-50/85 dark:bg-sky-950/45 border border-sky-200/80 dark:border-sky-800/60 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <p id="mfSelectedName" class="text-xs font-bold text-sky-950 dark:text-sky-100 truncate">Choose a fund above</p>
+            <p id="mfSelectedMeta" class="text-[11px] text-sky-700/80 dark:text-sky-300/80 mt-0.5">Optional: enter current NAV to see value today</p>
           </div>
-          <div>
-            <label for="mfInvested" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Total Invested (₹) *</label>
-            <input id="mfInvested" type="number" min="1" step="any" required placeholder="e.g., 100000" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="mfNavInput" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Current Unit Price (NAV ₹) *</label>
-            <input id="mfNavInput" type="number" min="0.0001" step="any" required placeholder="Auto-filled" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <label for="mfSip" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Monthly SIP (₹, optional)</label>
-            <input id="mfSip" type="number" min="0" step="any" value="0" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right">
+              <label for="mfNavInput" class="block text-[10px] text-sky-600 dark:text-sky-400 font-semibold uppercase tracking-wide mb-0.5">Current NAV (₹)</label>
+              <input id="mfNavInput" type="number" min="0.0001" step="any" placeholder="e.g., 59.57" class="w-28 rounded-lg winter-input px-2.5 py-1.5 text-sm font-bold text-right tabular" />
+            </div>
           </div>
         </div>
 
-        <div>
-          <label for="mfPlatform" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">App / Platform</label>
-          <input id="mfPlatform" type="text" value="Zerodha Coin" placeholder="Zerodha Coin" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <!-- Mode Toggle: SIP / Purchase Entries vs Quick Totals -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-sky-100/75 dark:bg-slate-800/80 rounded-xl border border-sky-200/60 dark:border-slate-700/60">
+          <button id="mfModeEntriesBtn" type="button" class="py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sky-900 dark:text-white shadow-sm transition-all flex items-center justify-center gap-1.5">
+            <i data-lucide="list-plus" class="w-3.5 h-3.5"></i>
+            SIP / Purchase Entries
+          </button>
+          <button id="mfModeManualBtn" type="button" class="py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all flex items-center justify-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            Quick Summary (Totals)
+          </button>
         </div>
 
-        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 flex items-center justify-between text-xs">
-          <span class="text-slate-500 dark:text-slate-400">Calculated Value Today:</span>
-          <span id="mfCalcPreview" class="font-bold text-slate-900 dark:text-white">₹0</span>
+        <!-- MODE 1: RECORD EXACT SIP / LUMPSUM PURCHASES WITH PURCHASE NAV -->
+        <div id="mfEntriesPanel" class="space-y-3.5">
+          <div class="rounded-2xl bg-white/75 dark:bg-slate-900/65 border border-sky-200/80 dark:border-slate-700/70 p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Record a SIP / Purchase</p>
+              <span class="text-[11px] font-semibold text-sky-700 dark:text-sky-300 tabular" id="mfEntryUnitsPreview">0.0000 units</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-4">
+                <label for="mfEntryDate" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Investment Date</label>
+                <input id="mfEntryDate" type="date" class="w-full rounded-xl winter-input px-2.5 py-2 text-xs sm:text-sm" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="mfEntryType" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Type</label>
+                <select id="mfEntryType" class="w-full rounded-xl winter-input px-2 py-2 text-xs sm:text-sm">
+                  <option value="SIP">Monthly SIP</option>
+                  <option value="Lumpsum">Lumpsum</option>
+                </select>
+              </div>
+              <div class="sm:col-span-5">
+                <label for="mfEntryAmount" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Amount Invested (₹)</label>
+                <input id="mfEntryAmount" type="number" min="0" step="any" placeholder="e.g., 10000" class="w-full rounded-xl winter-input px-3 py-2 text-sm tabular" />
+              </div>
+              <div class="sm:col-span-7">
+                <label for="mfEntryNav" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">NAV at That Time (₹)</label>
+                <input id="mfEntryNav" type="number" min="0.0001" step="any" placeholder="Exact allotment NAV from Coin (e.g., 58.25)" class="w-full rounded-xl winter-input px-3 py-2 text-sm tabular" />
+              </div>
+              <div class="sm:col-span-5 flex items-end">
+                <button id="mfAddEntryBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-1">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Add Entry
+                </button>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+              <input id="mfStampDuty" type="checkbox" checked class="rounded border-sky-300 text-sky-600 focus:ring-sky-500" />
+              <span>Deduct 0.005% SEBI stamp duty (matches Zerodha Coin exact units)</span>
+            </label>
+          </div>
+
+          <!-- Recorded Entries Table -->
+          <div id="mfEntriesTableWrap" class="hidden max-h-44 overflow-y-auto rounded-2xl border border-sky-200/70 dark:border-slate-700/70 bg-white/80 dark:bg-slate-950/60">
+            <table class="w-full text-[11px] tabular">
+              <thead class="sticky top-0 bg-sky-50/95 dark:bg-slate-900/95 text-slate-500 dark:text-slate-400 border-b border-sky-100 dark:border-slate-800">
+                <tr>
+                  <th class="text-left py-2 px-2.5 font-semibold">Date</th>
+                  <th class="text-left py-2 px-2 font-semibold">Type</th>
+                  <th class="text-right py-2 px-2 font-semibold">Invested</th>
+                  <th class="text-right py-2 px-2 font-semibold">Buy NAV</th>
+                  <th class="text-right py-2 px-2 font-semibold">Units</th>
+                  <th class="w-7"></th>
+                </tr>
+              </thead>
+              <tbody id="mfEntriesRows" class="divide-y divide-sky-100/70 dark:divide-slate-800/70"></tbody>
+            </table>
+          </div>
+
+          <!-- Exact Ledger Summary Card -->
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-50/85 via-white/80 to-sky-50/85 dark:from-emerald-950/35 dark:via-slate-900/70 dark:to-sky-950/40 border border-emerald-200/80 dark:border-emerald-800/50 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p id="mfLedgerStatusText" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Add a SIP or lumpsum entry above</p>
+                <p id="mfLedgerCurrentVal" class="tabular text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">₹0</p>
+              </div>
+              <span id="mfLedgerXirrBadge" class="hidden ny-badge text-[11px] font-bold px-2.5 py-1 rounded-full tabular shrink-0">XIRR --</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2.5 border-t border-emerald-200/60 dark:border-slate-700/60 text-xs tabular">
+              <div>
+                <p class="text-slate-500 dark:text-slate-400">Invested</p>
+                <p id="mfLedgerInvestedVal" class="font-bold text-slate-800 dark:text-slate-100 mt-0.5">₹0</p>
+              </div>
+              <div>
+                <p class="text-slate-500 dark:text-slate-400">Total Units</p>
+                <p id="mfLedgerUnitsVal" class="font-bold text-slate-800 dark:text-slate-100 mt-0.5">0.0000</p>
+              </div>
+              <div>
+                <p class="text-slate-500 dark:text-slate-400">Avg Buy NAV</p>
+                <p id="mfLedgerAvgNavVal" class="font-bold text-slate-800 dark:text-slate-100 mt-0.5">₹0.00</p>
+              </div>
+              <div class="sm:text-right">
+                <p class="text-slate-500 dark:text-slate-400">P&amp;L</p>
+                <p id="mfLedgerPnlVal" class="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">₹0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2: QUICK SUMMARY (MANUAL TOTALS) -->
+        <div id="mfManualPanel" class="hidden space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="mfUnits" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Total Units Held *</label>
+              <input id="mfUnits" type="number" min="0.0001" step="any" placeholder="e.g., 1250.50" class="w-full rounded-xl winter-input px-3.5 py-2 text-sm tabular" />
+            </div>
+            <div>
+              <label for="mfInvested" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Total Invested (₹) *</label>
+              <input id="mfInvested" type="number" min="1" step="any" placeholder="e.g., 100000" class="w-full rounded-xl winter-input px-3.5 py-2 text-sm tabular" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="mfSip" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Monthly SIP (₹, optional)</label>
+              <input id="mfSip" type="number" min="0" step="any" value="0" class="w-full rounded-xl winter-input px-3.5 py-2 text-sm tabular" />
+            </div>
+            <div class="rounded-xl bg-sky-50/70 dark:bg-slate-800/70 border border-sky-200/60 dark:border-slate-700/60 px-3.5 py-2 flex flex-col justify-center text-xs tabular">
+              <span class="text-[10px] text-slate-400">Avg Buy NAV</span>
+              <span id="mfManualAvgNav" class="font-bold text-slate-800 dark:text-slate-100">₹0.00</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-sky-50/70 dark:bg-slate-800/70 border border-sky-200/60 dark:border-slate-700/60 px-3.5 py-2.5 flex items-center justify-between text-xs tabular">
+            <span class="text-slate-500 dark:text-slate-400">Calculated Value (using Current NAV above):</span>
+            <span id="mfCalcPreview" class="font-bold text-slate-900 dark:text-white">₹0</span>
+          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-1">
-          <button data-close="mfModal" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Save Mutual Fund</button>
+          <button data-close="mfModal" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-sky-100/70 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl btn-winter-primary text-white text-xs font-semibold">Save Mutual Fund</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ==================== MODAL 2: ADD / EDIT FD OR RD ==================== -->
-  <div id="fdModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+  <div id="fdModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-md p-4">
+    <div class="frost-modal rounded-3xl max-w-md w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="fdModalTitle" class="font-bold text-base">Add FD / RD</h3>
         <button data-close="fdModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -452,8 +1081,8 @@
   </div>
 
   <!-- ==================== MODAL 3: ADD OTHER INVESTMENT ==================== -->
-  <div id="otherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl">
+  <div id="otherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-md p-4">
+    <div class="frost-modal rounded-3xl max-w-md w-full p-5 sm:p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 id="otherModalTitle" class="font-bold text-base">Add Other Investment</h3>
         <button data-close="otherModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -489,8 +1118,8 @@
   </div>
 
   <!-- ==================== MODAL 4: DATA & BACKUP ==================== -->
-  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-md p-4">
+    <div class="frost-modal rounded-3xl max-w-sm w-full p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Account &amp; Backup</h3>
         <button data-close="dataModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -514,8 +1143,8 @@
   </div>
 
   <!-- Simple Prompt / Confirm Modal -->
-  <div id="promptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xs w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5">
+  <div id="promptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-md p-4">
+    <div class="frost-modal rounded-3xl max-w-xs w-full p-5 space-y-3.5">
       <h3 id="promptTitle" class="font-bold text-sm">Confirm</h3>
       <p id="promptDesc" class="text-xs text-slate-500 dark:text-slate-400"></p>
       <input id="promptInput" type="number" min="0" step="any" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -706,20 +1335,160 @@
         }
       }
 
+      function updateThemeIcon() {
+        const isDark = document.documentElement.classList.contains('dark');
+        ['themeIcon', 'sideThemeIcon'].forEach(id => {
+          const iconEl = document.getElementById(id);
+          if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        });
+        lucide.createIcons();
+      }
+
+      // ==================== SUBTLE WINTER SNOWFALL ENGINE ====================
+      const SNOW_PREF_KEY = 'wf_snow_enabled_v1';
+      let snowEnabled = (() => {
+        try {
+          const saved = localStorage.getItem(SNOW_PREF_KEY);
+          if (saved !== null) return saved === '1';
+        } catch {}
+        return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      })();
+      let snowRafId = null;
+
+      function updateSnowButtonUI() {
+        const btn = document.getElementById('snowToggleBtn');
+        if (btn) {
+          btn.className = snowEnabled
+            ? 'p-2 rounded-lg text-sky-600 dark:text-sky-300 bg-sky-100/75 dark:bg-sky-900/40 hover:bg-sky-200/70 dark:hover:bg-sky-800/50 transition-colors'
+            : 'p-2 rounded-lg text-slate-400 dark:text-slate-500 hover:bg-sky-100/60 dark:hover:bg-slate-800 transition-colors';
+          btn.title = snowEnabled ? 'Pause snowfall' : 'Enable snowfall';
+        }
+        const sBtn = document.getElementById('sideSnowToggleBtn');
+        if (sBtn) {
+          sBtn.className = snowEnabled
+            ? 'flex items-center justify-center p-2 rounded-lg text-sky-600 dark:text-sky-300 bg-sky-100/80 dark:bg-sky-900/40 hover:bg-sky-200/70 dark:hover:bg-sky-800/50 transition-colors'
+            : 'flex items-center justify-center p-2 rounded-lg text-slate-400 dark:text-slate-500 hover:bg-sky-100/60 dark:hover:bg-slate-800 transition-colors';
+          sBtn.title = snowEnabled ? 'Pause snowfall' : 'Enable snowfall';
+        }
+      }
+
+      function initSnowfall() {
+        const canvas = document.getElementById('snowCanvas');
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0;
+        const flakes = [];
+        const FLAKE_COUNT = 46;
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function seed() {
+          flakes.length = 0;
+          for (let i = 0; i < FLAKE_COUNT; i++) {
+            flakes.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: 1.1 + Math.random() * 2.4,
+              speedY: 0.25 + Math.random() * 0.55,
+              drift: (Math.random() - 0.5) * 0.3,
+              phase: Math.random() * Math.PI * 2,
+              alpha: 0.25 + Math.random() * 0.45,
+              gold: i % 9 === 0
+            });
+          }
+        }
+
+        function frame() {
+          ctx.clearRect(0, 0, w, h);
+          if (!snowEnabled) {
+            snowRafId = null;
+            return;
+          }
+          const isDark = document.documentElement.classList.contains('dark');
+          for (const f of flakes) {
+            f.phase += 0.008;
+            f.y += f.speedY;
+            f.x += f.drift + Math.sin(f.phase) * 0.22;
+            if (f.y > h + 6) {
+              f.y = -6;
+              f.x = Math.random() * w;
+            }
+            if (f.x < -6) f.x = w + 6;
+            if (f.x > w + 6) f.x = -6;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            if (f.gold) {
+              ctx.fillStyle = isDark
+                ? `rgba(253, 224, 71, ${(f.alpha * 0.55).toFixed(2)})`
+                : `rgba(217, 119, 6, ${(f.alpha * 0.28).toFixed(2)})`;
+            } else {
+              ctx.fillStyle = isDark
+                ? `rgba(224, 242, 254, ${(f.alpha * 0.72).toFixed(2)})`
+                : `rgba(125, 185, 232, ${(f.alpha * 0.55).toFixed(2)})`;
+            }
+            ctx.fill();
+          }
+          snowRafId = window.requestAnimationFrame(frame);
+        }
+
+        resize();
+        seed();
+        window.addEventListener('resize', () => { resize(); });
+        updateSnowButtonUI();
+        if (snowEnabled && !snowRafId) {
+          snowRafId = window.requestAnimationFrame(frame);
+        }
+
+        window.__wfRestartSnow = function () {
+          if (snowEnabled && !snowRafId) {
+            snowRafId = window.requestAnimationFrame(frame);
+          } else if (!snowEnabled) {
+            ctx.clearRect(0, 0, w, h);
+          }
+        };
+      }
+
+      function setSyncPillText(text) {
+        const main = document.getElementById('cloudSyncPill');
+        const side = document.getElementById('sidebarSyncPill');
+        if (main) main.textContent = text;
+        if (side) side.textContent = text;
+      }
+
       function enterApp(user, data) {
         currentUser = user;
         state = Object.assign(emptyData(), data || {});
         document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+        updateThemeIcon();
+        updateSnowButtonUI();
+        const initials = (user.name || user.username || 'W').trim().slice(0, 1).toUpperCase();
+        const avatarEl = document.getElementById('sidebarAvatar');
+        if (avatarEl) avatarEl.textContent = initials;
         document.getElementById('userGreeting').textContent = `Hi, ${user.name}`;
+        const sideGreet = document.getElementById('sidebarUserGreeting');
+        if (sideGreet) sideGreet.textContent = user.name;
         document.getElementById('dataModalAccountInfo').textContent =
           `Signed in as ${user.name} (@${user.username}) • ${useCloudApi ? 'Synced to Vercel Cloud DB' : 'Local Preview Storage'}`;
-        document.getElementById('cloudSyncPill').textContent = useCloudApi ? 'Cloud Synced' : 'Local Vault';
+        setSyncPillText(useCloudApi ? 'Cloud Synced' : 'Local Vault');
         document.getElementById('authForm').reset();
         document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
         populateFundDropdown();
         switchTab('portfolio');
-        syncAllAllowedFunds(true);
+        // Do NOT auto-overwrite saved mutual fund NAVs or purchase entries on load;
+        // users enter their exact purchase NAV & current NAV manually (or tap Refresh NAV if desired).
+        const badge = document.getElementById('navSyncBadge');
+        if (badge) badge.textContent = 'Manual / Saved NAV';
+        const sideStatus = document.getElementById('sideNavSyncStatus');
+        if (sideStatus) sideStatus.textContent = 'Using your entered NAVs';
       }
 
       async function handleLogout() {
@@ -738,25 +1507,24 @@
 
       function saveState() {
         if (!currentUser) return;
-        const pill = document.getElementById('cloudSyncPill');
         if (useCloudApi) {
-          pill.textContent = 'Saving...';
+          setSyncPillText('Saving...');
           clearTimeout(saveTimer);
           saveTimer = setTimeout(async () => {
             try {
               const res = await fetch(getApiBase() + '/api/data', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(state)
+                body: JSON.stringify(state)
               });
-              pill.textContent = res.ok ? 'Cloud Synced' : 'Sync Error';
+              setSyncPillText(res.ok ? 'Cloud Synced' : 'Sync Error');
             } catch {
-              pill.textContent = 'Offline';
+              setSyncPillText('Offline');
             }
           }, 250);
         } else {
           writeLocalJson('wf_local_data_' + currentUser.username, state);
-          pill.textContent = 'Local Vault';
+          setSyncPillText('Local Vault');
         }
       }
 
@@ -821,8 +1589,8 @@
       function toast(msg, kind = 'ok') {
         const box = document.getElementById('toastBox');
         const el = document.createElement('div');
-        const bg = kind === 'err' ? 'bg-rose-600' : kind === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
-        el.className = `pointer-events-auto ${bg} text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300`;
+        const bg = kind === 'err' ? 'bg-rose-600/95' : kind === 'info' ? 'bg-sky-900/95' : 'bg-emerald-600/95';
+        el.className = `pointer-events-auto ${bg} backdrop-blur-md border border-white/15 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl transition-all duration-300`;
         el.textContent = msg;
         box.appendChild(el);
         setTimeout(() => {
@@ -1045,74 +1813,298 @@
 
         if (liveCount === ALLOWED_FUNDS.length && amfiCount === ALLOWED_FUNDS.length) {
           badge.textContent = `Live AMFI NAV${latestDate ? ' • ' + latestDate : ''}`;
-          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+          badge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300';
+          const sideStatus = document.getElementById('sideNavSyncStatus');
+          if (sideStatus) sideStatus.textContent = `All 5 funds synced${latestDate ? ' • ' + latestDate : ''}`;
           if (!silent) toast('All 5 mutual fund NAVs updated from AMFI');
         } else if (liveCount === ALLOWED_FUNDS.length) {
           badge.textContent = `NAV synced (${amfiCount}/${ALLOWED_FUNDS.length} AMFI)${latestDate ? ' • ' + latestDate : ''}`;
-          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+          badge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50/90 dark:bg-amber-950/60 border border-amber-200/70 dark:border-amber-800/60 text-amber-700 dark:text-amber-300';
+          const sideStatus = document.getElementById('sideNavSyncStatus');
+          if (sideStatus) sideStatus.textContent = `${amfiCount}/5 AMFI • ${latestDate || 'Fallback used'}`;
           if (!silent) toast('Updated NAVs (some from fallback source)', 'info');
         } else if (liveCount > 0) {
           badge.textContent = `Live NAV (${liveCount}/${ALLOWED_FUNDS.length} synced)${latestDate ? ' • ' + latestDate : ''}`;
-          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+          badge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50/90 dark:bg-amber-950/60 border border-amber-200/70 dark:border-amber-800/60 text-amber-700 dark:text-amber-300';
+          const sideStatus = document.getElementById('sideNavSyncStatus');
+          if (sideStatus) sideStatus.textContent = `${liveCount}/5 funds synced`;
           if (!silent) toast(`Synced ${liveCount} of ${ALLOWED_FUNDS.length} fund NAVs`, 'info');
         } else {
           badge.textContent = 'Using last saved NAV';
-          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+          badge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/75 dark:bg-slate-800/80 border border-sky-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+          const sideStatus = document.getElementById('sideNavSyncStatus');
+          if (sideStatus) sideStatus.textContent = 'Using saved NAVs (offline)';
           if (!silent) toast('AMFI server unreachable right now; kept saved NAVs', 'info');
         }
+      }
+
+      // ==================== MANUAL SIP / PURCHASE NAV LEDGER (ZERO AUTO-OVERWRITE) ====================
+      let mfDraftEntries = [];
+
+      function getTodayIsoLocal() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function isoToUtcMs(iso) {
+        const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return 0;
+        return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+
+      function computeXirr(cashflows) {
+        if (!cashflows || cashflows.length < 2) return null;
+        const hasNeg = cashflows.some(c => c.amount < 0);
+        const hasPos = cashflows.some(c => c.amount > 0);
+        if (!hasNeg || !hasPos) return null;
+        const t0 = cashflows[0].dateMs;
+        const tLast = cashflows[cashflows.length - 1].dateMs;
+        if ((tLast - t0) < 2 * 24 * 60 * 60 * 1000) return null;
+
+        const yearMs = 365 * 24 * 60 * 60 * 1000;
+        const npv = (rate) => cashflows.reduce((s, c) => s + c.amount / Math.pow(1 + rate, (c.dateMs - t0) / yearMs), 0);
+        const dnpv = (rate) => cashflows.reduce((s, c) => {
+          const t = (c.dateMs - t0) / yearMs;
+          return s - (t * c.amount) / Math.pow(1 + rate, t + 1);
+        }, 0);
+
+        let r = 0.12;
+        for (let i = 0; i < 60; i++) {
+          if (r <= -0.999) break;
+          const f = npv(r);
+          const df = dnpv(r);
+          if (!Number.isFinite(f) || !Number.isFinite(df) || Math.abs(df) < 1e-12) break;
+          const next = r - f / df;
+          if (!Number.isFinite(next) || next <= -0.999 || next > 100) break;
+          if (Math.abs(next - r) < 1e-7) return next * 100;
+          r = next;
+        }
+
+        let lo = -0.95, hi = 5.0;
+        let fLo = npv(lo), fHi = npv(hi);
+        if (!Number.isFinite(fLo) || !Number.isFinite(fHi) || fLo * fHi > 0) return null;
+        for (let i = 0; i < 80; i++) {
+          const mid = (lo + hi) / 2;
+          const fMid = npv(mid);
+          if (Math.abs(fMid) < 1e-6 || (hi - lo) < 1e-7) return mid * 100;
+          if (fLo * fMid <= 0) { hi = mid; fHi = fMid; }
+          else { lo = mid; fLo = fMid; }
+        }
+        return null;
+      }
+
+      function calcUnitsForPurchase(grossAmount, purchaseNav, dateIso, includeStampDuty) {
+        const amt = Number(grossAmount) || 0;
+        const nav = Number(purchaseNav) || 0;
+        if (amt <= 0 || nav <= 0) return 0;
+        const stampApplies = includeStampDuty && (!dateIso || dateIso >= '2020-07-01');
+        const netAmt = stampApplies ? amt * (1 - 0.00005) : amt;
+        return netAmt / nav;
+      }
+
+      function summarizeEntries(entries, currentNav) {
+        let totalInvested = 0;
+        let totalUnits = 0;
+        const cashflows = [];
+        for (const en of entries) {
+          const amt = Number(en.amount) || 0;
+          const units = Number(en.units) || 0;
+          totalInvested += amt;
+          totalUnits += units;
+          if (amt > 0 && en.date) {
+            cashflows.push({ dateMs: isoToUtcMs(en.date), amount: -amt });
+          }
+        }
+        const avgNav = totalUnits > 0 ? totalInvested / totalUnits : 0;
+        const refNav = Number(currentNav) > 0 ? Number(currentNav) : avgNav;
+        const currentVal = totalUnits * refNav;
+        const pnl = currentVal - totalInvested;
+        const pnlPct = totalInvested > 0 ? (pnl / totalInvested) * 100 : 0;
+
+        let xirr = null;
+        if (cashflows.length > 0 && currentVal > 0) {
+          const todayMs = isoToUtcMs(getTodayIsoLocal());
+          const latestEntryMs = Math.max(...cashflows.map(c => c.dateMs));
+          cashflows.push({ dateMs: Math.max(todayMs, latestEntryMs), amount: currentVal });
+          cashflows.sort((a, b) => a.dateMs - b.dateMs);
+          xirr = computeXirr(cashflows);
+        }
+
+        return { totalInvested, totalUnits, avgNav, refNav, currentVal, pnl, pnlPct, xirr };
       }
 
       function populateFundDropdown() {
         const sel = document.getElementById('mfFundSelect');
         const currentVal = sel.value;
         sel.innerHTML = `<option value="">-- Choose one of your 5 funds --</option>` +
-          ALLOWED_FUNDS.map(f => {
-            const cached = liveNavCache[f.schemeCode];
-            const navLabel = cached ? ` (NAV ${fmtNav(cached.nav)})` : '';
-            return `<option value="${f.schemeCode}">${esc(f.name)}${navLabel}</option>`;
-          }).join('');
+          ALLOWED_FUNDS.map(f => `<option value="${f.schemeCode}">${esc(f.name)}</option>`).join('');
         if (currentVal) sel.value = currentVal;
       }
 
-      async function handleFundSelectChange(schemeCode) {
+      function handleFundSelectChange(schemeCode) {
         const fund = ALLOWED_FUNDS.find(f => f.schemeCode === schemeCode);
         if (!fund) {
           document.getElementById('mfSelectedName').textContent = 'Choose a fund above';
-          document.getElementById('mfSelectedMeta').textContent = 'Auto-fetches latest AMFI unit price';
-          document.getElementById('mfLiveNavDisplay').textContent = '--';
-          document.getElementById('mfNavInput').value = '';
+          document.getElementById('mfSelectedMeta').textContent = 'Optional: enter current NAV to see value today';
+          updateMfLedgerSummary();
           updateMfPreview();
           return;
         }
-
         document.getElementById('mfSelectedName').textContent = fund.name;
-        document.getElementById('mfSelectedMeta').textContent = 'Checking today\'s AMFI NAV...';
-        document.getElementById('mfLiveNavDisplay').textContent = '...';
+        document.getElementById('mfSelectedMeta').textContent = 'Enter your exact buy NAV below • Current NAV is editable';
+        // Pre-fill Current NAV only if empty so we never overwrite a value the user typed
+        const navInput = document.getElementById('mfNavInput');
+        if (!navInput.value) {
+          const existing = state.holdings.find(h => h.type === 'mf' && h.schemeCode === schemeCode);
+          if (existing && existing.nav) {
+            navInput.value = existing.nav;
+          } else if (liveNavCache[schemeCode]) {
+            navInput.value = liveNavCache[schemeCode].nav;
+          }
+        }
+        updateMfLedgerSummary();
+        updateMfPreview();
+      }
 
-        try {
-          const live = await fetchLatestNav(fund.schemeCode, false);
-          document.getElementById('mfNavInput').value = live.nav;
-          document.getElementById('mfLiveNavDisplay').textContent = fmtNav(live.nav);
-          const srcLabel = live.source === 'amfi' ? 'Live AMFI NAV' : 'Fallback NAV (mfapi)';
-          document.getElementById('mfSelectedMeta').textContent = `${srcLabel} • ${live.date} • Code ${fund.schemeCode}`;
+      function setMfCalcMode(mode) {
+        const isEntries = mode !== 'manual';
+        document.getElementById('mfCalcMode').value = isEntries ? 'entries' : 'manual';
+        document.getElementById('mfEntriesPanel').classList.toggle('hidden', !isEntries);
+        document.getElementById('mfManualPanel').classList.toggle('hidden', isEntries);
+
+        document.getElementById('mfModeEntriesBtn').className = isEntries
+          ? 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sky-900 dark:text-white shadow-sm transition-all flex items-center justify-center gap-1.5'
+          : 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all flex items-center justify-center gap-1.5';
+        document.getElementById('mfModeManualBtn').className = !isEntries
+          ? 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sky-900 dark:text-white shadow-sm transition-all flex items-center justify-center gap-1.5'
+          : 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all flex items-center justify-center gap-1.5';
+
+        document.getElementById('mfUnits').required = !isEntries;
+        document.getElementById('mfInvested').required = !isEntries;
+
+        if (isEntries) {
+          updateMfEntryPreview();
+          updateMfLedgerSummary();
+        } else {
           updateMfPreview();
-        } catch {
-          const cached = liveNavCache[fund.schemeCode];
-          const fallbackNav = cached ? cached.nav : fund.fallbackNav;
-          const fallbackDate = (cached && cached.date) ? cached.date : fund.fallbackDate;
-          document.getElementById('mfNavInput').value = fallbackNav;
-          document.getElementById('mfLiveNavDisplay').textContent = fmtNav(fallbackNav);
-          document.getElementById('mfSelectedMeta').textContent = `Last known NAV (${fallbackDate}, editable) • Code ${fund.schemeCode}`;
-          updateMfPreview();
+        }
+      }
+
+      function updateMfEntryPreview() {
+        const amt = Number(document.getElementById('mfEntryAmount').value) || 0;
+        const nav = Number(document.getElementById('mfEntryNav').value) || 0;
+        const dateIso = document.getElementById('mfEntryDate').value || getTodayIsoLocal();
+        const stamp = document.getElementById('mfStampDuty').checked;
+        const units = calcUnitsForPurchase(amt, nav, dateIso, stamp);
+        const el = document.getElementById('mfEntryUnitsPreview');
+        if (el) el.textContent = `${units.toFixed(4)} units`;
+      }
+
+      function addDraftMfEntry() {
+        const dateIso = document.getElementById('mfEntryDate').value || getTodayIsoLocal();
+        const type = document.getElementById('mfEntryType').value === 'Lumpsum' ? 'Lumpsum' : 'SIP';
+        const amount = Number(document.getElementById('mfEntryAmount').value) || 0;
+        const nav = Number(document.getElementById('mfEntryNav').value) || 0;
+        const stamp = document.getElementById('mfStampDuty').checked;
+
+        if (amount <= 0) return toast('Enter the amount you invested', 'err');
+        if (nav <= 0) return toast('Enter the NAV at the time you invested', 'err');
+
+        const units = calcUnitsForPurchase(amount, nav, dateIso, stamp);
+        mfDraftEntries.push({
+          id: 'tx-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          date: dateIso,
+          type,
+          amount,
+          nav,
+          units
+        });
+
+        document.getElementById('mfEntryAmount').value = '';
+        document.getElementById('mfEntryNav').value = '';
+        updateMfEntryPreview();
+        updateMfLedgerSummary();
+        toast(`${type} entry added (${units.toFixed(4)} units)`);
+      }
+
+      function updateMfLedgerSummary() {
+        const tableWrap = document.getElementById('mfEntriesTableWrap');
+        const tbody = document.getElementById('mfEntriesRows');
+        const statusEl = document.getElementById('mfLedgerStatusText');
+        const curEl = document.getElementById('mfLedgerCurrentVal');
+        const invEl = document.getElementById('mfLedgerInvestedVal');
+        const unitsEl = document.getElementById('mfLedgerUnitsVal');
+        const avgEl = document.getElementById('mfLedgerAvgNavVal');
+        const pnlEl = document.getElementById('mfLedgerPnlVal');
+        const xirrEl = document.getElementById('mfLedgerXirrBadge');
+
+        if (!mfDraftEntries.length) {
+          tableWrap.classList.add('hidden');
+          tbody.innerHTML = '';
+          statusEl.textContent = 'Add a SIP or lumpsum entry above';
+          curEl.textContent = '₹0';
+          invEl.textContent = '₹0';
+          unitsEl.textContent = '0.0000';
+          avgEl.textContent = '₹0.00';
+          pnlEl.textContent = '₹0';
+          pnlEl.className = 'font-bold text-slate-500 mt-0.5';
+          xirrEl.classList.add('hidden');
+          return;
+        }
+
+        tableWrap.classList.remove('hidden');
+        const sorted = [...mfDraftEntries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        tbody.innerHTML = sorted.map(en => `
+          <tr class="hover:bg-sky-50/70 dark:hover:bg-slate-800/40">
+            <td class="py-1.5 px-2.5 whitespace-nowrap text-slate-700 dark:text-slate-200">${esc(en.date)}</td>
+            <td class="py-1.5 px-2 whitespace-nowrap">
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${en.type === 'Lumpsum' ? 'bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300' : 'bg-sky-100/80 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200'}">${esc(en.type)}</span>
+            </td>
+            <td class="py-1.5 px-2 text-right font-medium">${fmtINR(en.amount)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600 dark:text-slate-300">${fmtNav(en.nav)}</td>
+            <td class="py-1.5 px-2 text-right font-semibold text-sky-700 dark:text-sky-300">${Number(en.units).toFixed(4)}</td>
+            <td class="py-1.5 px-1 text-right">
+              <button type="button" data-del-entry="${esc(en.id)}" aria-label="Remove entry" class="p-1 text-slate-400 hover:text-rose-600">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+        lucide.createIcons();
+
+        const enteredCurNav = Number(document.getElementById('mfNavInput').value) || 0;
+        const s = summarizeEntries(mfDraftEntries, enteredCurNav);
+        const isPos = s.pnl >= 0;
+
+        statusEl.textContent = enteredCurNav > 0
+          ? `${mfDraftEntries.length} entr${mfDraftEntries.length === 1 ? 'y' : 'ies'} • Valued at Current NAV ${fmtNav(s.refNav)}`
+          : `${mfDraftEntries.length} entr${mfDraftEntries.length === 1 ? 'y' : 'ies'} • Showing cost basis (enter Current NAV above for P&L)`;
+        curEl.textContent = fmtINR(s.currentVal);
+        invEl.textContent = fmtINR(s.totalInvested);
+        unitsEl.textContent = s.totalUnits.toFixed(4);
+        avgEl.textContent = fmtNav(s.avgNav);
+        pnlEl.textContent = `${isPos ? '+' : ''}${fmtINR(s.pnl)} (${isPos ? '+' : ''}${s.pnlPct.toFixed(1)}%)`;
+        pnlEl.className = `font-bold mt-0.5 ${isPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+        if (enteredCurNav > 0 && s.xirr !== null && Number.isFinite(s.xirr)) {
+          xirrEl.textContent = `XIRR ${s.xirr >= 0 ? '+' : ''}${s.xirr.toFixed(1)}%`;
+          xirrEl.classList.remove('hidden');
+        } else {
+          xirrEl.classList.add('hidden');
         }
       }
 
       function updateMfPreview() {
         const units = Number(document.getElementById('mfUnits').value) || 0;
-        const nav = Number(document.getElementById('mfNavInput').value) || 0;
         const invested = Number(document.getElementById('mfInvested').value) || 0;
+        const avgNav = units > 0 && invested > 0 ? invested / units : 0;
+        const nav = Number(document.getElementById('mfNavInput').value) || avgNav;
         const val = units * nav;
         const pnl = val - invested;
+
+        const avgEl = document.getElementById('mfManualAvgNav');
+        if (avgEl) avgEl.textContent = fmtNav(avgNav);
+
         const el = document.getElementById('mfCalcPreview');
         if (val > 0 && invested > 0) {
           const pct = ((pnl / invested) * 100).toFixed(1);
@@ -1136,14 +2128,114 @@
       }
 
       // ==================== RENDERING ====================
+      function renderAssetMix(totalCur, mfCur, depCur, otherCur) {
+        const box = document.getElementById('assetMixBody');
+        if (!box) return;
+        if (totalCur <= 0) {
+          box.innerHTML = `
+            <div class="w-24 h-24 rounded-full border-[10px] border-sky-100 dark:border-slate-800 flex items-center justify-center shrink-0">
+              <span class="text-[11px] font-semibold text-slate-400">0%</span>
+            </div>
+            <div class="space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <p class="font-semibold text-slate-700 dark:text-slate-200">No holdings yet</p>
+              <p class="leading-snug">Add a mutual fund or FD/RD to see your live allocation chart.</p>
+            </div>
+          `;
+          return;
+        }
+        const segments = [
+          { label: 'Mutual Funds', val: mfCur, color: '#0284c7', dot: 'bg-sky-600' },
+          { label: 'FD / RD', val: depCur, color: '#f59e0b', dot: 'bg-amber-500' },
+          { label: 'Other', val: otherCur, color: '#14b8a6', dot: 'bg-teal-500' }
+        ].filter(s => s.val > 0);
+
+        const r = 38;
+        const circ = 2 * Math.PI * r;
+        let offset = 0;
+        const arcs = segments.map(s => {
+          const frac = s.val / totalCur;
+          const dash = frac * circ;
+          const arc = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${s.color}" stroke-width="12" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 50 50)" />`;
+          offset += dash;
+          return arc;
+        }).join('');
+
+        box.innerHTML = `
+          <div class="relative w-28 h-28 shrink-0">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="currentColor" stroke-width="12" class="text-sky-100/90 dark:text-slate-800" />
+              ${arcs}
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="text-[10px] font-medium text-slate-400">Assets</span>
+              <span class="text-sm font-extrabold text-slate-900 dark:text-white tabular">${state.holdings.length}</span>
+            </div>
+          </div>
+          <div class="flex-1 min-w-0 space-y-2.5">
+            ${segments.map(s => {
+              const pct = Math.round((s.val / totalCur) * 100);
+              return `
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}"></span>
+                    <span class="font-medium text-slate-700 dark:text-slate-200 truncate">${s.label}</span>
+                  </span>
+                  <span class="tabular font-bold text-slate-900 dark:text-white shrink-0">${pct}%</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderFundTickerGrid() {
+        const grid = document.getElementById('fundTickerGrid');
+        if (!grid) return;
+        grid.innerHTML = ALLOWED_FUNDS.map(f => {
+          const cached = liveNavCache[f.schemeCode];
+          const navVal = cached ? cached.nav : f.fallbackNav;
+          const navDate = cached && cached.date ? cached.date : (f.fallbackDate || 'Saved');
+          const held = state.holdings.find(h => h.type === 'mf' && h.schemeCode === f.schemeCode);
+          const shortName = f.name.replace(/\s+Fund$/i, '');
+          return `
+            <button type="button" data-quick-mf="${f.schemeCode}" class="text-left frost-card holding-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 w-full group">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug line-clamp-2">${esc(shortName)}</p>
+                ${held
+                  ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 shrink-0">Held</span>`
+                  : `<span class="text-[10px] font-semibold text-sky-600 dark:text-sky-300 opacity-80 group-hover:opacity-100 shrink-0">+ Add</span>`
+                }
+              </div>
+              <div class="flex items-end justify-between gap-2 pt-1 border-t border-sky-100/80 dark:border-slate-800/80">
+                <div>
+                  <p class="tabular text-sm font-extrabold text-slate-900 dark:text-white leading-none">${fmtNav(navVal)}</p>
+                  <p class="text-[10px] text-slate-400 mt-1">${esc(navDate)}</p>
+                </div>
+                <span class="w-6 h-6 rounded-lg bg-sky-100/80 dark:bg-slate-800/80 flex items-center justify-center text-sky-600 dark:text-sky-300 group-hover:bg-sky-600 group-hover:text-white transition-colors shrink-0">
+                  <i data-lucide="${held ? 'pencil' : 'plus'}" class="w-3 h-3"></i>
+                </span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
       function renderPortfolio() {
         let totalInv = 0, totalCur = 0, totalSip = 0;
+        let mfCur = 0, depCur = 0, otherCur = 0;
         state.holdings.forEach(h => {
           const v = getHoldingValuation(h);
           totalInv += v.invested;
           totalCur += v.current;
-          if (h.type === 'mf') totalSip += Number(h.sip) || 0;
-          if (h.type === 'deposit' && h.subtype === 'RD') totalSip += Number(h.amount) || 0;
+          if (h.type === 'mf') {
+            mfCur += v.current;
+            totalSip += Number(h.sip) || 0;
+          } else if (h.type === 'deposit') {
+            depCur += v.current;
+            if (h.subtype === 'RD') totalSip += Number(h.amount) || 0;
+          } else {
+            otherCur += v.current;
+          }
         });
 
         const pnl = totalCur - totalInv;
@@ -1153,14 +2245,20 @@
         document.getElementById('portInvestedVal').textContent = fmtINR(totalInv);
         const pnlEl = document.getElementById('portPnlVal');
         pnlEl.textContent = `${pnl >= 0 ? '+' : ''}${fmtINR(pnl)} (${pnl >= 0 ? '+' : ''}${pnlPct}%)`;
-        pnlEl.className = `text-xl sm:text-2xl font-bold mt-0.5 ${pnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+        pnlEl.className = `tabular text-xl sm:text-2xl font-bold mt-1.5 ${pnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
         document.getElementById('portSipSummary').textContent = `Monthly SIP / RD: ${fmtINR(totalSip)}`;
+
+        const sidePortBadge = document.getElementById('sidePortfolioBadge');
+        if (sidePortBadge) sidePortBadge.textContent = String(state.holdings.length);
+
+        renderAssetMix(totalCur, mfCur, depCur, otherCur);
+        renderFundTickerGrid();
 
         document.querySelectorAll('.filter-pill').forEach(btn => {
           const active = btn.dataset.filter === holdingFilter;
           btn.className = active
-            ? 'filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900'
-            : 'filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+            ? 'filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold btn-winter-primary text-white transition-all'
+            : 'filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/75 dark:bg-slate-900/65 text-slate-600 dark:text-slate-300 border border-sky-200/70 dark:border-slate-700/70 hover:bg-sky-50/90 dark:hover:bg-slate-800/80 transition-all';
         });
 
         const list = state.holdings.filter(h => holdingFilter === 'all' || h.type === holdingFilter);
@@ -1169,31 +2267,17 @@
         const container = document.getElementById('holdingsList');
         if (list.length === 0) {
           container.innerHTML = `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Your 5 Coin Mutual Funds</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Tap any fund to add your units &amp; invested amount</p>
+            <div class="md:col-span-2 2xl:col-span-3 frost-card rounded-3xl p-8 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100/90 dark:bg-slate-800/90 text-sky-600 dark:text-sky-300 flex items-center justify-center mx-auto">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
               </div>
-              <div class="divide-y divide-slate-100 dark:divide-slate-800">
-                ${ALLOWED_FUNDS.map(f => {
-                  const cached = liveNavCache[f.schemeCode];
-                  const navVal = cached ? cached.nav : f.fallbackNav;
-                  const navDate = cached && cached.date ? cached.date : (f.fallbackDate || 'Saved');
-                  return `
-                    <div class="py-3 flex items-center justify-between gap-3">
-                      <div class="min-w-0">
-                        <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${esc(f.name)}</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          NAV <span class="font-semibold text-slate-800 dark:text-slate-200">${fmtNav(navVal)}</span>
-                          <span class="text-slate-400"> • ${esc(navDate)}</span>
-                        </p>
-                      </div>
-                      <button type="button" data-quick-mf="${f.schemeCode}" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-semibold shrink-0 transition-colors">
-                        + Add Units
-                      </button>
-                    </div>
-                  `;
-                }).join('')}
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">${holdingFilter === 'all' ? 'Ready to build your 2027 portfolio' : 'No holdings in this category yet'}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">Tap any of the 5 live Coin fund cards above, or add a Fixed Deposit / Recurring Deposit to watch everything update automatically.</p>
+              </div>
+              <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+                <button type="button" data-action="add-mf" class="px-4 py-2 rounded-xl btn-winter-primary text-white text-xs font-semibold">+ Add Mutual Fund</button>
+                <button type="button" data-action="add-fd" class="px-4 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-xs font-semibold">+ Add FD / RD</button>
               </div>
             </div>
           `;
@@ -1207,36 +2291,45 @@
           const pct = v.invested > 0 ? ((gain / v.invested) * 100).toFixed(2) : '0.00';
           const isPos = gain >= 0;
 
-          let subline = '', tag = '';
+          let subline = '', tag = '', accentBar = 'bg-sky-400';
           if (h.type === 'mf') {
-            tag = `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${esc(h.platform || 'Zerodha Coin')}</span>`;
-            subline = `${Number(h.units).toLocaleString('en-IN', { maximumFractionDigits: 3 })} units • NAV ${fmtNav(h.nav)}${h.navDate ? ' (' + esc(h.navDate) + ')' : ''}${Number(h.sip) > 0 ? ' • SIP ' + fmtINR(h.sip) + '/mo' : ''}`;
+            accentBar = 'bg-gradient-to-b from-sky-400 to-blue-600';
+            const entryCount = Array.isArray(h.entries) ? h.entries.length : 0;
+            const ledgerTag = entryCount > 0
+              ? `<span class="ny-badge text-[10px] font-bold px-2 py-0.5 rounded-md">${entryCount} entr${entryCount === 1 ? 'y' : 'ies'}${h.xirr !== null && h.xirr !== undefined && Number.isFinite(Number(h.xirr)) ? ` • XIRR ${Number(h.xirr) >= 0 ? '+' : ''}${Number(h.xirr).toFixed(1)}%` : ''}</span>`
+              : '';
+            tag = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-100/85 dark:bg-sky-950/70 border border-sky-200/70 dark:border-sky-800/60 text-sky-800 dark:text-sky-200">${esc(h.platform || 'Zerodha Coin')}</span>${ledgerTag}`;
+            const avgNav = Number(h.units) > 0 ? Number(h.invested) / Number(h.units) : 0;
+            subline = `${Number(h.units).toLocaleString('en-IN', { maximumFractionDigits: 4 })} units • Avg ${fmtNav(avgNav)} • NAV ${fmtNav(h.nav)}${Number(h.sip) > 0 ? ' • SIP ' + fmtINR(h.sip) + '/mo' : ''}`;
           } else if (h.type === 'deposit') {
-            tag = `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">${esc(h.subtype)} • Auto-accruing</span>`;
+            accentBar = 'bg-gradient-to-b from-amber-300 to-amber-500';
+            tag = `<span class="ny-badge text-[11px] font-semibold px-2 py-0.5 rounded-md">${esc(h.subtype)} • Auto-accruing</span>`;
             subline = `${v.depositInfo.detail} • Maturity ${fmtINR(v.depositInfo.maturityVal)}`;
           } else {
-            tag = `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${esc(h.platform || 'Other')}</span>`;
+            accentBar = 'bg-gradient-to-b from-teal-400 to-cyan-600';
+            tag = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300">${esc(h.platform || 'Other')}</span>`;
             subline = 'Manual valuation';
           }
 
           return `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors">
-              <div class="flex items-start justify-between gap-3">
+            <div class="relative overflow-hidden frost-card holding-card rounded-2xl p-4 sm:p-5">
+              <div class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full ${accentBar}"></div>
+              <div class="pl-2 flex items-start justify-between gap-3">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap mb-1">${tag}</div>
                   <h4 class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${esc(h.name)}</h4>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${subline}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular">${subline}</p>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button data-edit-h="${h.id}" type="button" aria-label="Edit holding" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50">
+                  <button data-edit-h="${h.id}" type="button" aria-label="Edit holding" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/60 transition-colors">
                     <i data-lucide="pencil" class="w-4 h-4"></i>
                   </button>
-                  <button data-del-h="${h.id}" type="button" aria-label="Delete holding" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50">
+                  <button data-del-h="${h.id}" type="button" aria-label="Delete holding" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                   </button>
                 </div>
               </div>
-              <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+              <div class="pl-2 grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-sky-100/90 dark:border-slate-800/80 text-xs tabular">
                 <div>
                   <p class="text-slate-400">Invested</p>
                   <p class="font-semibold text-slate-700 dark:text-slate-200 mt-0.5">${fmtINR(v.invested)}</p>
@@ -1272,12 +2365,42 @@
 
         document.getElementById('expMonthTotal').textContent = fmtINR(total);
         document.getElementById('budgetChipVal').textContent = fmtINR(budget);
+        const countMeta = document.getElementById('expCountMeta');
+        if (countMeta) countMeta.textContent = `${mExp.length} entr${mExp.length === 1 ? 'y' : 'ies'}`;
+        const sideExpBadge = document.getElementById('sideExpensesBadge');
+        if (sideExpBadge) sideExpBadge.textContent = fmtINR(total);
+
         const bar = document.getElementById('expBudgetBar');
         bar.style.width = `${pct}%`;
         bar.className = `h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
         document.getElementById('expBudgetHint').textContent = left >= 0
           ? `${fmtINR(left)} remaining in your monthly budget (${pct}% used)`
           : `${fmtINR(Math.abs(left))} over your monthly budget`;
+
+        const catBreakdown = document.getElementById('expCategoryBreakdown');
+        if (catBreakdown) {
+          const byCat = {};
+          mExp.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount || 0); });
+          const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+          if (sortedCats.length === 0) {
+            catBreakdown.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">Your category breakdown will appear here once you log expenses.</p>`;
+          } else {
+            catBreakdown.innerHTML = sortedCats.map(([cat, amt]) => {
+              const catPct = total > 0 ? Math.round((amt / total) * 100) : 0;
+              return `
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-medium text-slate-700 dark:text-slate-200 truncate">${esc(cat)}</span>
+                    <span class="tabular font-bold text-slate-900 dark:text-white shrink-0">${fmtINR(amt)} <span class="font-normal text-slate-400">(${catPct}%)</span></span>
+                  </div>
+                  <div class="w-full h-2 bg-sky-100/90 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-rose-400" style="width:${catPct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
 
         const catFilter = document.getElementById('expFilterCat').value;
         const visible = mExp
@@ -1296,7 +2419,7 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">${esc(e.category)} • ${esc(e.date)}</p>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
-              <span class="text-sm font-bold text-rose-600 dark:text-rose-400">-${fmtINR(e.amount)}</span>
+              <span class="tabular text-sm font-bold text-rose-600 dark:text-rose-400">-${fmtINR(e.amount)}</span>
               <button data-del-exp="${e.id}" type="button" aria-label="Delete expense" class="p-1 rounded-lg text-slate-400 hover:text-rose-600">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
@@ -1318,6 +2441,8 @@
         document.getElementById('savExpenseTotal').textContent = fmtINR(expTotal);
         document.getElementById('savNetTotal').textContent = fmtINR(net);
         document.getElementById('savRateText').textContent = `${rate}% savings rate`;
+        const sideSavBadge = document.getElementById('sideSavingsBadge');
+        if (sideSavBadge) sideSavBadge.textContent = `${Math.round(Number(rate))}%`;
 
         const incEl = document.getElementById('incomeList');
         if (mInc.length === 0) {
@@ -1358,10 +2483,10 @@
               <div class="space-y-1">
                 <div class="flex justify-between text-xs">
                   <span class="font-medium text-slate-700 dark:text-slate-200">${esc(p)}</span>
-                  <span class="font-bold">${fmtINR(val)} <span class="font-normal text-slate-400">(${pct}%)</span></span>
+                  <span class="tabular font-bold">${fmtINR(val)} <span class="font-normal text-slate-400">(${pct}%)</span></span>
                 </div>
-                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full bg-indigo-500" style="width:${pct}%"></div>
+                <div class="w-full h-2 bg-sky-100/90 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-sky-500 via-blue-600 to-amber-400" style="width:${pct}%"></div>
                 </div>
               </div>
             `;
@@ -1370,15 +2495,43 @@
         lucide.createIcons();
       }
 
+      const PAGE_META = {
+        portfolio: {
+          title: 'Portfolio Overview',
+          subtitle: 'Happy New Year 2027 • Track your Coin mutual funds, FDs & RDs in one calm view.'
+        },
+        expenses: {
+          title: 'Expenses & Budget',
+          subtitle: 'Log daily spending quickly and see where your money goes by category.'
+        },
+        savings: {
+          title: 'Savings & Summary',
+          subtitle: 'Compare income vs expenses and review where your wealth is parked.'
+        }
+      };
+
       function switchTab(tab) {
         activeTab = tab;
         document.querySelectorAll('.view-panel').forEach(v => v.classList.add('hidden'));
         document.getElementById('view-' + tab).classList.remove('hidden');
+
+        const meta = PAGE_META[tab] || PAGE_META.portfolio;
+        const pTitle = document.getElementById('pageTitle');
+        const pSub = document.getElementById('pageSubtitle');
+        if (pTitle) pTitle.textContent = meta.title;
+        if (pSub) pSub.textContent = meta.subtitle;
+
         document.querySelectorAll('.tab-btn').forEach(btn => {
           const on = btn.dataset.tab === tab;
           btn.className = on
-            ? 'tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all'
-            : 'tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+            ? 'tab-btn py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sky-900 dark:text-sky-100 shadow-sm ring-1 ring-sky-200/70 dark:ring-sky-500/30 transition-all'
+            : 'tab-btn py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-sky-800 dark:hover:text-sky-200 transition-all';
+        });
+        document.querySelectorAll('.side-tab-btn').forEach(btn => {
+          const on = btn.dataset.tab === tab;
+          btn.className = on
+            ? 'side-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold btn-winter-primary text-white shadow-sm transition-all'
+            : 'side-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-sky-100/80 dark:hover:bg-slate-800/80 transition-all';
         });
         renderAll();
       }
@@ -1419,9 +2572,48 @@
         document.getElementById('mfForm').reset();
         document.getElementById('mfEditId').value = '';
         document.getElementById('mfPlatform').value = 'Zerodha Coin';
+        document.getElementById('mfEntryDate').value = getTodayIsoLocal();
+        document.getElementById('mfEntryType').value = 'SIP';
+        document.getElementById('mfEntryAmount').value = '';
+        document.getElementById('mfEntryNav').value = '';
+        document.getElementById('mfStampDuty').checked = true;
+        mfDraftEntries = [];
         populateFundDropdown();
         document.getElementById('mfFundSelect').value = preselectCode;
+        setMfCalcMode('entries');
         handleFundSelectChange(preselectCode);
+        openModal('mfModal');
+      }
+
+      function openEditMfModal(h) {
+        document.getElementById('mfModalTitle').textContent = 'Edit Mutual Fund';
+        document.getElementById('mfForm').reset();
+        document.getElementById('mfEditId').value = h.id;
+        populateFundDropdown();
+        document.getElementById('mfFundSelect').value = h.schemeCode || '';
+        document.getElementById('mfSelectedName').textContent = h.name;
+        document.getElementById('mfSelectedMeta').textContent = 'Saved holding — edit current NAV or add a new SIP purchase';
+        document.getElementById('mfPlatform').value = h.platform || 'Zerodha Coin';
+        document.getElementById('mfNavInput').value = h.nav || '';
+        document.getElementById('mfUnits').value = h.units || '';
+        document.getElementById('mfInvested').value = h.invested || '';
+        document.getElementById('mfSip').value = h.sip || 0;
+        document.getElementById('mfEntryDate').value = getTodayIsoLocal();
+        document.getElementById('mfEntryType').value = 'SIP';
+        document.getElementById('mfEntryAmount').value = h.sip > 0 ? h.sip : '';
+        document.getElementById('mfEntryNav').value = '';
+        document.getElementById('mfStampDuty').checked = h.includeStampDuty !== false;
+
+        if (Array.isArray(h.entries) && h.entries.length > 0) {
+          mfDraftEntries = h.entries.map(e => ({ ...e }));
+          setMfCalcMode('entries');
+        } else {
+          mfDraftEntries = [];
+          setMfCalcMode('manual');
+        }
+        updateMfEntryPreview();
+        updateMfLedgerSummary();
+        updateMfPreview();
         openModal('mfModal');
       }
 
@@ -1431,13 +2623,45 @@
       document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
       document.getElementById('logoutBtn').addEventListener('click', handleLogout);
 
-      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('.tab-btn, .side-tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+
+      document.addEventListener('click', (e) => {
+        const quickMf = e.target.closest('#fundTickerGrid [data-quick-mf]');
+        if (quickMf) {
+          const code = quickMf.dataset.quickMf;
+          const existing = state.holdings.find(x => x.type === 'mf' && x.schemeCode === code);
+          if (existing) openEditMfModal(existing);
+          else openAddMfModal(code);
+          return;
+        }
+        const act = e.target.closest('[data-action]');
+        if (!act) return;
+        const name = act.dataset.action;
+        if (name === 'add-mf') document.getElementById('addMfBtn').click();
+        else if (name === 'add-fd') document.getElementById('addFdBtn').click();
+        else if (name === 'add-expense') {
+          switchTab('expenses');
+          setTimeout(() => document.getElementById('expTitle')?.focus(), 80);
+        } else if (name === 'refresh-nav') document.getElementById('refreshAllNavBtn').click();
+        else if (name === 'toggle-snow') document.getElementById('snowToggleBtn').click();
+        else if (name === 'toggle-theme') document.getElementById('themeToggleBtn').click();
+        else if (name === 'open-settings') document.getElementById('openDataModalBtn').click();
+        else if (name === 'logout') document.getElementById('logoutBtn').click();
+      });
 
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         state.darkMode = !state.darkMode;
         document.documentElement.classList.toggle('dark', state.darkMode);
+        updateThemeIcon();
         saveState();
+      });
+
+      document.getElementById('snowToggleBtn').addEventListener('click', () => {
+        snowEnabled = !snowEnabled;
+        try { localStorage.setItem(SNOW_PREF_KEY, snowEnabled ? '1' : '0'); } catch {}
+        updateSnowButtonUI();
+        if (typeof window.__wfRestartSnow === 'function') window.__wfRestartSnow();
       });
 
       document.getElementById('openDataModalBtn').addEventListener('click', () => openModal('dataModal'));
@@ -1452,7 +2676,25 @@
 
       document.getElementById('addMfBtn').addEventListener('click', () => openAddMfModal(''));
       document.getElementById('mfFundSelect').addEventListener('change', (e) => handleFundSelectChange(e.target.value));
-      ['mfUnits', 'mfInvested', 'mfNavInput'].forEach(id => document.getElementById(id).addEventListener('input', updateMfPreview));
+      document.getElementById('mfModeEntriesBtn').addEventListener('click', () => setMfCalcMode('entries'));
+      document.getElementById('mfModeManualBtn').addEventListener('click', () => setMfCalcMode('manual'));
+      document.getElementById('mfAddEntryBtn').addEventListener('click', addDraftMfEntry);
+      document.getElementById('mfEntriesRows').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-entry]');
+        if (!btn) return;
+        mfDraftEntries = mfDraftEntries.filter(en => en.id !== btn.dataset.delEntry);
+        updateMfLedgerSummary();
+      });
+      ['mfEntryAmount', 'mfEntryNav', 'mfEntryDate', 'mfStampDuty'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateMfEntryPreview);
+        document.getElementById(id).addEventListener('change', updateMfEntryPreview);
+      });
+      ['mfUnits', 'mfInvested', 'mfNavInput'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          updateMfLedgerSummary();
+          updateMfPreview();
+        });
+      });
 
       document.getElementById('mfForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1460,26 +2702,75 @@
         const code = document.getElementById('mfFundSelect').value;
         const fund = ALLOWED_FUNDS.find(f => f.schemeCode === code);
         if (!fund) return toast('Please select one of your 5 mutual funds', 'err');
-        const cached = liveNavCache[code];
-        const payload = {
-          id: id || 'h-' + Date.now(),
-          type: 'mf',
-          schemeCode: fund.schemeCode,
-          name: fund.name,
-          platform: document.getElementById('mfPlatform').value.trim() || 'Zerodha Coin',
-          units: Number(document.getElementById('mfUnits').value) || 0,
-          invested: Number(document.getElementById('mfInvested').value) || 0,
-          nav: Number(document.getElementById('mfNavInput').value) || fund.fallbackNav,
-          navDate: (cached && cached.date) || fund.fallbackDate || '',
-          navSource: (cached && cached.source) || 'saved',
-          sip: Number(document.getElementById('mfSip').value) || 0
-        };
+        const mode = document.getElementById('mfCalcMode').value === 'manual' ? 'manual' : 'entries';
+        const enteredCurNav = Number(document.getElementById('mfNavInput').value) || 0;
+        const platform = document.getElementById('mfPlatform').value.trim() || 'Zerodha Coin';
+
+        let payload;
+        if (mode === 'entries') {
+          // If the user typed a pending entry and clicked Save directly, include it cleanly
+          const pendingAmt = Number(document.getElementById('mfEntryAmount').value) || 0;
+          const pendingNav = Number(document.getElementById('mfEntryNav').value) || 0;
+          if (pendingAmt > 0 && pendingNav > 0) {
+            addDraftMfEntry();
+          }
+          if (mfDraftEntries.length === 0) {
+            return toast('Add at least one SIP / purchase entry (Amount & NAV at that time)', 'err');
+          }
+          const summary = summarizeEntries(mfDraftEntries, enteredCurNav);
+          const curNav = enteredCurNav > 0 ? enteredCurNav : summary.avgNav;
+          const latestSip = [...mfDraftEntries]
+            .filter(en => en.type === 'SIP')
+            .sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+          const finalSummary = summarizeEntries(mfDraftEntries, curNav);
+
+          payload = {
+            id: id || 'h-' + Date.now(),
+            type: 'mf',
+            calcMode: 'entries',
+            includeStampDuty: document.getElementById('mfStampDuty').checked,
+            entries: mfDraftEntries.map(en => ({ ...en })),
+            schemeCode: fund.schemeCode,
+            name: fund.name,
+            platform,
+            units: finalSummary.totalUnits,
+            invested: finalSummary.totalInvested,
+            nav: curNav,
+            navDate: getTodayIsoLocal(),
+            navSource: 'manual',
+            sip: latestSip ? Number(latestSip.amount) || 0 : 0,
+            xirr: finalSummary.xirr,
+            installmentsCount: mfDraftEntries.length
+          };
+        } else {
+          const units = Number(document.getElementById('mfUnits').value) || 0;
+          const invested = Number(document.getElementById('mfInvested').value) || 0;
+          if (units <= 0 || invested <= 0) {
+            return toast('Enter valid Units Held and Total Invested', 'err');
+          }
+          const curNav = enteredCurNav > 0 ? enteredCurNav : (invested / units);
+          payload = {
+            id: id || 'h-' + Date.now(),
+            type: 'mf',
+            calcMode: 'manual',
+            schemeCode: fund.schemeCode,
+            name: fund.name,
+            platform,
+            units,
+            invested,
+            nav: curNav,
+            navDate: getTodayIsoLocal(),
+            navSource: 'manual',
+            sip: Number(document.getElementById('mfSip').value) || 0
+          };
+        }
+
         if (id) {
           state.holdings = state.holdings.map(h => h.id === id ? payload : h);
           toast('Mutual fund updated');
         } else {
           state.holdings.unshift(payload);
-          toast(`${fund.name} added`);
+          toast(`${fund.name} saved`);
         }
         saveState();
         closeModal('mfModal');
@@ -1574,20 +2865,7 @@
           const h = state.holdings.find(x => x.id === editBtn.dataset.editH);
           if (!h) return;
           if (h.type === 'mf') {
-            document.getElementById('mfModalTitle').textContent = 'Edit Mutual Fund';
-            document.getElementById('mfEditId').value = h.id;
-            populateFundDropdown();
-            document.getElementById('mfFundSelect').value = h.schemeCode || '';
-            document.getElementById('mfSelectedName').textContent = h.name;
-            document.getElementById('mfSelectedMeta').textContent = h.navDate ? `AMFI NAV • ${h.navDate}` : 'Saved NAV';
-            document.getElementById('mfLiveNavDisplay').textContent = fmtNav(h.nav);
-            document.getElementById('mfUnits').value = h.units;
-            document.getElementById('mfInvested').value = h.invested;
-            document.getElementById('mfNavInput').value = h.nav;
-            document.getElementById('mfSip').value = h.sip || 0;
-            document.getElementById('mfPlatform').value = h.platform || 'Zerodha Coin';
-            updateMfPreview();
-            openModal('mfModal');
+            openEditMfModal(h);
           } else if (h.type === 'deposit') {
             document.getElementById('fdModalTitle').textContent = `Edit ${h.subtype}`;
             document.getElementById('fdEditId').value = h.id;
@@ -1753,6 +3031,8 @@
       });
 
       // Boot
+      initSnowfall();
+      updateThemeIcon();
       detectBackendAndSession();
     })();
   </script>

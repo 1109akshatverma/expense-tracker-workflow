@@ -1,19 +1,30 @@
 const ALLOWED_CODES = new Set(['145137', '120403', '118955', '119800', '118632']);
+const AMFI_MF_IDS = {
+  '145137': 42, // Invesco India Small Cap Fund
+  '120403': 42, // Invesco India Mid Cap Fund
+  '118955': 9,  // HDFC Flexi Cap Fund
+  '119800': 22, // SBI Liquid Fund
+  '118632': 21  // Nippon India Large Cap Fund
+};
 const AMFI_URLS = [
   'https://portal.amfiindia.com/spages/NAVAll.txt',
   'https://www.amfiindia.com/spages/NAVAll.txt'
 ];
 const AMFI_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const HISTORY_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
 const MONTH_MAP = {
   jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
   jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
 };
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 let amfiCache = {
   fetchedAt: 0,
   navs: {}
 };
+
+const historyCache = {}; // code -> { fetchedAt, points: [[iso, nav], ...], latestDate, latestNav, source }
 
 function parseNavDateMs(dateStr) {
   const s = String(dateStr || '').trim();
@@ -48,6 +59,146 @@ function isNewerOrEqual(candidateDate, existingDate) {
   if (!existingDate) return true;
   if (!candidateDate) return false;
   return parseNavDateMs(candidateDate) >= parseNavDateMs(existingDate);
+}
+
+function msToIsoDate(ms) {
+  const d = new Date(ms);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function msToAmfiDate(ms) {
+  const d = new Date(ms);
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  const mon = MONTH_NAMES[d.getUTCMonth()];
+  const y = d.getUTCFullYear();
+  return `${day}-${mon}-${y}`;
+}
+
+async function fetchAmfiHistoryGap(code, fromMs, toMs) {
+  const mfId = AMFI_MF_IDS[code];
+  if (!mfId || !fromMs || !toMs || fromMs > toMs) return [];
+
+  // AMFI caps single history calls around 90 days; clamp safely
+  const safeFromMs = Math.max(fromMs, toMs - 85 * 24 * 60 * 60 * 1000);
+  const url = `https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?mf=${mfId}&tp=1&frmdt=${msToAmfiDate(safeFromMs)}&todt=${msToAmfiDate(toMs)}`;
+
+  try {
+    const r = await fetchWithTimeout(url, 12000);
+    if (!r.ok) return [];
+    const text = await r.text();
+    const lines = text.split(/\r?\n/);
+    let navIdx = -1;
+    let dateIdx = -1;
+    const out = [];
+
+    for (const raw of lines) {
+      if (!raw || !raw.includes(';')) continue;
+      const parts = raw.split(';').map(p => p.trim());
+      if (parts[0].toLowerCase() === 'scheme code') {
+        navIdx = parts.findIndex(p => p.toLowerCase().includes('net asset value'));
+        dateIdx = parts.findIndex(p => p.toLowerCase() === 'date');
+        continue;
+      }
+      if (parts[0] !== code || parts.length < 6) continue;
+      const rNav = navIdx >= 0 && navIdx < parts.length ? navIdx : parts.length - 2;
+      const rDate = dateIdx >= 0 && dateIdx < parts.length ? dateIdx : parts.length - 1;
+      const nav = parseFloat(parts[rNav]);
+      const dMs = parseNavDateMs(parts[rDate]);
+      if (Number.isFinite(nav) && nav > 0 && dMs > 0) {
+        out.push([msToIsoDate(dMs), nav]);
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function fetchSchemeHistory(code, force = false) {
+  const now = Date.now();
+  const cached = historyCache[code];
+  if (!force && cached && (now - cached.fetchedAt < HISTORY_CACHE_TTL_MS)) {
+    return cached;
+  }
+
+  const byIso = new Map();
+  let hasMfApi = false;
+  let newestMfMs = 0;
+
+  // 1. Base daily history (full inception-to-date) from mfapi.in
+  try {
+    const r = await fetchWithTimeout(`https://api.mfapi.in/mf/${code}`, 15000);
+    if (r.ok) {
+      const json = await r.json();
+      if (json && Array.isArray(json.data) && json.data.length > 0) {
+        hasMfApi = true;
+        for (const row of json.data) {
+          const nav = parseFloat(row.nav);
+          const dMs = parseNavDateMs(row.date);
+          if (Number.isFinite(nav) && nav > 0 && dMs > 0) {
+            const iso = msToIsoDate(dMs);
+            byIso.set(iso, nav);
+            if (dMs > newestMfMs) newestMfMs = dMs;
+          }
+        }
+      }
+    }
+  } catch {
+    // continue; check cache or AMFI
+  }
+
+  // Fallback to previous cached points if mfapi temporarily failed
+  if (byIso.size === 0 && cached && Array.isArray(cached.points)) {
+    for (const [iso, nav] of cached.points) {
+      byIso.set(iso, nav);
+      const dMs = parseNavDateMs(iso);
+      if (dMs > newestMfMs) newestMfMs = dMs;
+    }
+  }
+
+  // 2. Merge authoritative latest AMFI NAV & fill any recent gap days
+  const amfiNavs = await fetchFromAmfi(force);
+  const amfiLatest = amfiNavs[code];
+  let amfiLatestMs = 0;
+  let gapFilled = false;
+
+  if (amfiLatest) {
+    amfiLatestMs = parseNavDateMs(amfiLatest.date);
+    if (newestMfMs > 0 && amfiLatestMs > newestMfMs) {
+      const gapStartMs = newestMfMs + 24 * 60 * 60 * 1000;
+      const gapRows = await fetchAmfiHistoryGap(code, gapStartMs, amfiLatestMs);
+      if (gapRows.length > 0) {
+        gapFilled = true;
+        for (const [iso, nav] of gapRows) {
+          byIso.set(iso, nav);
+        }
+      }
+    }
+    if (amfiLatestMs > 0) {
+      byIso.set(msToIsoDate(amfiLatestMs), amfiLatest.nav);
+    }
+  }
+
+  if (byIso.size === 0) return null;
+
+  const points = Array.from(byIso.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  const lastPoint = points[points.length - 1];
+  const entry = {
+    schemeCode: code,
+    points,
+    earliestDate: points[0][0],
+    latestDate: amfiLatest && msToIsoDate(amfiLatestMs) === lastPoint[0] ? amfiLatest.date : lastPoint[0],
+    latestIso: lastPoint[0],
+    latestNav: lastPoint[1],
+    source: amfiLatest ? (gapFilled || !hasMfApi ? 'amfi' : 'mfapi+amfi') : 'mfapi',
+    fetchedAt: now
+  };
+
+  historyCache[code] = entry;
+  return entry;
 }
 
 async function fetchWithTimeout(url, timeoutMs = 10000) {
@@ -187,8 +338,29 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
   const force = req.query.force === '1';
+  const wantHistory = req.query.history === '1';
   const rawSingle = req.query.code !== undefined ? String(req.query.code || '').trim() : null;
   const rawBatch = req.query.codes !== undefined ? String(req.query.codes || '').trim() : null;
+
+  if (wantHistory) {
+    if (!rawSingle || !ALLOWED_CODES.has(rawSingle)) {
+      return res.status(400).json({ error: 'Unsupported scheme code' });
+    }
+    const hist = await fetchSchemeHistory(rawSingle, force);
+    if (!hist) {
+      return res.status(502).json({ error: 'Historical NAV temporarily unavailable' });
+    }
+    res.setHeader('Cache-Control', force ? 'no-store' : 's-maxage=1800, stale-while-revalidate=3600');
+    return res.status(200).json({
+      schemeCode: hist.schemeCode,
+      earliestDate: hist.earliestDate,
+      latestDate: hist.latestDate,
+      latestIso: hist.latestIso,
+      latestNav: hist.latestNav,
+      source: hist.source,
+      points: hist.points
+    });
+  }
 
   let requestedCodes;
   const singleMode = rawSingle !== null;
