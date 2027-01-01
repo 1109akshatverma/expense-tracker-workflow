@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WealthFlow — Private Finance, Coin MF &amp; Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .fade-in {
+      animation: fadeIn 0.16s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 overflow-x-hidden">
+
+  <!-- ==================== PRIVATE AUTH GATE (SIGN IN / CREATE ACCOUNT) ==================== -->
+  <section id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-6 fade-in">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-md shadow-indigo-500/25">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">WealthFlow</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Private portfolio, Coin MF &amp; expense vault</p>
+      </div>
+
+      <!-- Mode Switch -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+        <button id="authTabLogin" type="button" class="py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all">
+          Sign In
+        </button>
+        <button id="authTabRegister" type="button" class="py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all">
+          Create Account
+        </button>
+      </div>
+
+      <form id="authForm" class="space-y-4">
+        <div id="authNameWrap" class="hidden">
+          <label for="authName" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
+          <input id="authName" type="text" autocomplete="name" placeholder="Your name" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="authUsername" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Username</label>
+          <input id="authUsername" type="text" required autocomplete="username" placeholder="e.g., paras" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="authPassword" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Password</label>
+          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <p id="authError" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 px-3 py-2 rounded-xl"></p>
+
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          Sign In
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="authModeHint">Checking storage mode...</span>
+        <span class="inline-flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i> Private</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
+  <div id="appShell" class="hidden">
+    <!-- Clean Minimal Header -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200/80 dark:border-slate-800">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0 hidden sm:block">
+            <span class="font-bold text-sm tracking-tight block leading-none">WealthFlow</span>
+            <span id="userGreeting" class="text-[11px] text-slate-400 truncate block mt-0.5">Private Vault</span>
+          </div>
+        </div>
+
+        <!-- Simple 3-Tab Pill Navigation -->
+        <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" aria-label="Main navigation">
+          <button data-tab="portfolio" type="button" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            Portfolio
+          </button>
+          <button data-tab="expenses" type="button" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            Expenses
+          </button>
+          <button data-tab="savings" type="button" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            Savings
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <span id="cloudSyncPill" class="hidden md:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mr-1">
+            Saved
+          </span>
+          <button id="themeToggleBtn" type="button" aria-label="Toggle dark mode" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button id="openDataModalBtn" type="button" aria-label="Backup and settings" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+          <button id="logoutBtn" type="button" aria-label="Sign out" title="Sign out" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6 pb-16">
+
+      <!-- ==================== TAB 1: PORTFOLIO (COIN MF + FD/RD) ==================== -->
+      <section id="view-portfolio" class="view-panel fade-in space-y-5">
+
+        <!-- Coin-Style Summary Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Portfolio Value</span>
+              <span id="navSyncBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                Syncing live NAV...
+              </span>
+            </div>
+            <button id="refreshAllNavBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Update Today's NAV</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Current Value</p>
+              <p id="portCurrentVal" class="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5">₹0</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Invested</p>
+              <p id="portInvestedVal" class="text-xl sm:text-2xl font-semibold text-slate-700 dark:text-slate-200 mt-0.5">₹0</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Total P&amp;L</p>
+              <p id="portPnlVal" class="text-xl sm:text-2xl font-bold mt-0.5">₹0</p>
+            </div>
+          </div>
+
+          <!-- Simple Action Row -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="addMfBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add Mutual Fund
+              </button>
+              <button id="addFdBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                <i data-lucide="landmark" class="w-4 h-4"></i> Add FD / RD
+              </button>
+              <button id="addOtherBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition-colors">
+                + Other
+              </button>
+            </div>
+            <p id="portSipSummary" class="text-xs font-medium text-slate-500 dark:text-slate-400">Monthly SIP / RD: ₹0</p>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="holdingFilterPills" class="flex items-center gap-1.5 flex-wrap">
+            <button data-filter="all" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold">All</button>
+            <button data-filter="mf" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold">Mutual Funds</button>
+            <button data-filter="deposit" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold">FD / RD</button>
+            <button data-filter="other" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold">Other</button>
+          </div>
+          <span id="holdingCountLabel" class="text-xs text-slate-400">0 holdings</span>
+        </div>
+
+        <!-- Clean Coin-Style Holdings List -->
+        <div id="holdingsList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 2: EXPENSES ==================== -->
+      <section id="view-expenses" class="view-panel hidden fade-in space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Monthly Expenditure</p>
+              <p id="expMonthTotal" class="text-2xl sm:text-3xl font-bold mt-0.5">₹0</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="expMonthSelect" aria-label="Select month" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="2026-12">December 2026</option>
+                <option value="2026-11">November 2026</option>
+                <option value="2026-10">October 2026</option>
+                <option value="all">All Months</option>
+              </select>
+              <button id="editBudgetBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+                Budget: <span id="budgetChipVal">₹40,000</span>
+              </button>
+            </div>
+          </div>
+          <div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="expBudgetBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="expBudgetHint" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5"></p>
+          </div>
+        </div>
+
+        <form id="inlineExpenseForm" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Add an Expense</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="expTitle" type="text" required placeholder="What did you spend on? (e.g., Groceries, Rent)" class="sm:col-span-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="expAmount" type="number" min="1" step="any" required placeholder="Amount (₹)" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="expCategory" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Food & Groceries">Food &amp; Groceries</option>
+              <option value="Housing & Rent">Housing &amp; Rent</option>
+              <option value="Bills & Utilities">Bills &amp; Utilities</option>
+              <option value="Travel & Fuel">Travel &amp; Fuel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Health">Health</option>
+              <option value="EMI / Loans">EMI / Loans</option>
+              <option value="Other">Other</option>
+            </select>
+            <input id="expDate" type="date" required class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="sm:col-span-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold py-2 px-3 shadow-sm transition-colors">
+              + Add
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Expense History</span>
+            <select id="expFilterCat" aria-label="Filter category" class="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1">
+              <option value="all">All Categories</option>
+              <option value="Food & Groceries">Food &amp; Groceries</option>
+              <option value="Housing & Rent">Housing &amp; Rent</option>
+              <option value="Bills & Utilities">Bills &amp; Utilities</option>
+              <option value="Travel & Fuel">Travel &amp; Fuel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Health">Health</option>
+              <option value="EMI / Loans">EMI / Loans</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div id="expensesList" class="divide-y divide-slate-100 dark:divide-slate-800 px-5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SAVINGS & MONTHLY SUMMARY ==================== -->
+      <section id="view-savings" class="view-panel hidden fade-in space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Monthly Income</p>
+            <p id="savIncomeTotal" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">₹0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Monthly Expenses</p>
+            <p id="savExpenseTotal" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">₹0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Net Monthly Savings</p>
+            <p id="savNetTotal" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">₹0</p>
+            <p id="savRateText" class="text-xs text-slate-400 mt-0.5">0% saved</p>
+          </div>
+        </div>
+
+        <form id="inlineIncomeForm" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Add Monthly Income</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="incSource" type="text" required placeholder="Source (e.g., Salary, Freelance, Dividend)" class="sm:col-span-5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="incAmount" type="number" min="1" step="any" required placeholder="Amount (₹)" class="sm:col-span-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="incDate" type="date" required class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="sm:col-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2 px-3 shadow-sm transition-colors">
+              + Add
+            </button>
+          </div>
+        </form>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <h3 class="text-sm font-bold mb-3">Income Entries</h3>
+            <div id="incomeList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <h3 class="text-sm font-bold mb-3">Where Your Money Is Parked</h3>
+            <div id="whereInvestedList" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL 1: ADD / EDIT MUTUAL FUND (ONLY YOUR 5 COIN FUNDS) ==================== -->
+  <div id="mfModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="mfModalTitle" class="font-bold text-base">Add Mutual Fund</h3>
+        <button data-close="mfModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="mfForm" class="space-y-4">
+        <input type="hidden" id="mfEditId" />
+
+        <div>
+          <label for="mfFundSelect" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Select Mutual Fund (Direct Plan - Growth) *</label>
+          <select id="mfFundSelect" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">-- Choose one of your 5 funds --</option>
+          </select>
+        </div>
+
+        <div id="mfNavCard" class="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p id="mfSelectedName" class="text-xs font-bold text-indigo-950 dark:text-indigo-100 truncate">Choose a fund above</p>
+            <p id="mfSelectedMeta" class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80 mt-0.5">Auto-fetches latest AMFI unit price</p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">Today's NAV</p>
+            <p id="mfLiveNavDisplay" class="text-base font-bold text-indigo-900 dark:text-white">--</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="mfUnits" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Units Held (from Coin) *</label>
+            <input id="mfUnits" type="number" min="0.0001" step="any" required placeholder="e.g., 1250.50" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="mfInvested" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Total Invested (₹) *</label>
+            <input id="mfInvested" type="number" min="1" step="any" required placeholder="e.g., 100000" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="mfNavInput" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Current Unit Price (NAV ₹) *</label>
+            <input id="mfNavInput" type="number" min="0.0001" step="any" required placeholder="Auto-filled" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="mfSip" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Monthly SIP (₹, optional)</label>
+            <input id="mfSip" type="number" min="0" step="any" value="0" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="mfPlatform" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">App / Platform</label>
+          <input id="mfPlatform" type="text" value="Zerodha Coin" placeholder="Zerodha Coin" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 flex items-center justify-between text-xs">
+          <span class="text-slate-500 dark:text-slate-400">Calculated Value Today:</span>
+          <span id="mfCalcPreview" class="font-bold text-slate-900 dark:text-white">₹0</span>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button data-close="mfModal" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Save Mutual Fund</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD / EDIT FD OR RD ==================== -->
+  <div id="fdModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="fdModalTitle" class="font-bold text-base">Add FD / RD</h3>
+        <button data-close="fdModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="fdForm" class="space-y-3.5">
+        <input type="hidden" id="fdEditId" />
+
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <button id="typeFdBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 shadow-sm">Fixed Deposit (FD)</button>
+          <button id="typeRdBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-500">Recurring Deposit (RD)</button>
+        </div>
+        <input type="hidden" id="fdSubtype" value="FD" />
+
+        <div>
+          <label for="fdName" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Bank / Deposit Name *</label>
+          <input id="fdName" type="text" required placeholder="e.g., HDFC Bank FD, SBI RD" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="fdAmountLabel" for="fdAmount" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Deposit Principal (₹) *</label>
+            <input id="fdAmount" type="number" min="100" step="any" required placeholder="100000" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="fdRate" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Interest Rate (% p.a.) *</label>
+            <input id="fdRate" type="number" min="0.1" max="20" step="0.05" required placeholder="7.25" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="fdStartDate" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Start Date *</label>
+            <input id="fdStartDate" type="date" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="fdTenureMonths" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Tenure (Months) *</label>
+            <input id="fdTenureMonths" type="number" min="1" max="240" required value="12" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60 p-3 text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="text-slate-600 dark:text-slate-300">Auto Value Today:</span>
+            <span id="fdTodayPreview" class="font-bold text-emerald-700 dark:text-emerald-300">₹0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Est. Maturity Value:</span>
+            <span id="fdMaturityPreview" class="font-semibold text-slate-700 dark:text-slate-200">₹0</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button data-close="fdModal" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Save Deposit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ADD OTHER INVESTMENT ==================== -->
+  <div id="otherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="otherModalTitle" class="font-bold text-base">Add Other Investment</h3>
+        <button data-close="otherModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="otherForm" class="space-y-3.5">
+        <input type="hidden" id="otherEditId" />
+        <div>
+          <label for="otherName" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Name *</label>
+          <input id="otherName" type="text" required placeholder="e.g., PPF Account, Sovereign Gold Bond, Kite Stocks" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="otherPlatform" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Where Invested *</label>
+          <input id="otherPlatform" type="text" required placeholder="e.g., Zerodha Kite, SBI, Post Office" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="otherInvested" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Invested (₹) *</label>
+            <input id="otherInvested" type="number" min="0" step="any" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="otherCurrent" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Current Value (₹) *</label>
+            <input id="otherCurrent" type="number" min="0" step="any" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button data-close="otherModal" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: DATA & BACKUP ==================== -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Account &amp; Backup</h3>
+        <button data-close="dataModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="dataModalAccountInfo" class="text-xs text-slate-500 dark:text-slate-400">Signed in privately.</p>
+      <div class="space-y-2">
+        <button id="exportJsonBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Export JSON Backup
+        </button>
+        <label class="w-full py-2.5 px-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="upload" class="w-4 h-4"></i> Import JSON Backup
+          <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="clearAllBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="trash-2" class="w-4 h-4"></i> Clear All &amp; Start Empty
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simple Prompt / Confirm Modal -->
+  <div id="promptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xs w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5">
+      <h3 id="promptTitle" class="font-bold text-sm">Confirm</h3>
+      <p id="promptDesc" class="text-xs text-slate-500 dark:text-slate-400"></p>
+      <input id="promptInput" type="number" min="0" step="any" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div class="flex justify-end gap-2">
+        <button data-close="promptModal" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button id="promptOkBtn" type="button" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const MFAPI_BASE = 'https://api.mfapi.in';
+      const LOCAL_USERS_KEY = 'wf_local_users_v1';
+      const LOCAL_SESSION_KEY = 'wf_local_session_v1';
+
+      // ONLY your 5 Zerodha Coin Mutual Funds (Verified AMFI Direct Plan - Growth scheme codes)
+      const ALLOWED_FUNDS = [
+        { schemeCode: '145137', name: 'Invesco India Smallcap Fund', fallbackNav: 59.57, fallbackDate: '31-Dec-2026' },
+        { schemeCode: '120403', name: 'Invesco India Midcap Fund', fallbackNav: 262.75, fallbackDate: '31-Dec-2026' },
+        { schemeCode: '118955', name: 'HDFC Flexi Cap Fund', fallbackNav: 2430.255, fallbackDate: '31-Dec-2026' },
+        { schemeCode: '119800', name: 'SBI Liquid Fund', fallbackNav: 4527.2831, fallbackDate: '31-Dec-2026' },
+        { schemeCode: '118632', name: 'Nippon India Large Cap Fund', fallbackNav: 106.1664, fallbackDate: '31-Dec-2026' }
+      ];
+
+      function emptyData() {
+        return { darkMode: false, monthlyBudget: 40000, holdings: [], expenses: [], incomes: [] };
+      }
+
+      let useCloudApi = false;
+      let authMode = 'login'; // 'login' | 'register'
+      let currentUser = null; // { name, username }
+      let state = emptyData();
+      let activeTab = 'portfolio';
+      let holdingFilter = 'all';
+      let selectedMonth = '2026-12';
+      let promptHandler = null;
+      let saveTimer = null;
+      const liveNavCache = {};
+
+      // ==================== AUTH & STORAGE LAYER (VERCEL API + LOCAL PREVIEW FALLBACK) ====================
+      function getApiBase() {
+        return (window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : '';
+      }
+
+      async function sha256Hex(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        let h = 0;
+        for (let i = 0; i < text.length; i++) h = ((h << 5) - h + text.charCodeAt(i)) | 0;
+        return String(h);
+      }
+
+      function readLocalJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeLocalJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      async function detectBackendAndSession() {
+        const base = getApiBase();
+        if (base) {
+          try {
+            const res = await fetch(base + '/api/auth/me', { cache: 'no-store' });
+            const ct = res.headers.get('content-type') || '';
+            if (res.ok && ct.includes('application/json')) {
+              const json = await res.json();
+              useCloudApi = true;
+              document.getElementById('authModeHint').textContent = 'Cloud Backend Connected';
+              if (json.authenticated && json.user) {
+                enterApp(json.user, json.data || emptyData());
+                return;
+              }
+              showAuthScreen('login');
+              return;
+            }
+          } catch {
+            // Static preview mode — fall back cleanly
+          }
+        }
+
+        useCloudApi = false;
+        const users = readLocalJson(LOCAL_USERS_KEY, {});
+        const hasUsers = Object.keys(users).length > 0;
+        document.getElementById('authModeHint').textContent = 'Preview Vault (Deploy ZIP to Vercel for Cloud DB)';
+
+        const savedUser = readLocalJson(LOCAL_SESSION_KEY, null);
+        if (savedUser && users[savedUser]) {
+          const u = users[savedUser];
+          const data = readLocalJson('wf_local_data_' + savedUser, emptyData());
+          enterApp({ name: u.name, username: u.username }, data);
+        } else {
+          showAuthScreen(hasUsers ? 'login' : 'register');
+        }
+      }
+
+      function showAuthScreen(mode = 'login') {
+        setAuthMode(mode);
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const isReg = mode === 'register';
+        document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
+        document.getElementById('authName').required = isReg;
+        document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Private Account' : 'Sign In';
+        document.getElementById('authError').classList.add('hidden');
+
+        document.getElementById('authTabLogin').className = !isReg
+          ? 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all'
+          : 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all';
+        document.getElementById('authTabRegister').className = isReg
+          ? 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all'
+          : 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all';
+      }
+
+      function showAuthError(msg) {
+        const el = document.getElementById('authError');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        const name = document.getElementById('authName').value.trim();
+        const username = document.getElementById('authUsername').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+        const password = document.getElementById('authPassword').value;
+        document.getElementById('authError').classList.add('hidden');
+
+        if (username.length < 3) return showAuthError('Username must be at least 3 characters.');
+        if (password.length < 6) return showAuthError('Password must be at least 6 characters.');
+
+        const btn = document.getElementById('authSubmitBtn');
+        btn.disabled = true;
+
+        try {
+          if (useCloudApi) {
+            const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+            const res = await fetch(getApiBase() + endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, username, password })
+            });
+            const json = await res.json();
+            if (!res.ok) {
+              showAuthError(json.error || 'Authentication failed');
+              return;
+            }
+            enterApp(json.user, json.data || emptyData());
+          } else {
+            const users = readLocalJson(LOCAL_USERS_KEY, {});
+            const passHash = await sha256Hex(username + ':' + password);
+            if (authMode === 'register') {
+              if (!name) return showAuthError('Please enter your name.');
+              if (users[username]) return showAuthError('Username already exists. Please Sign In.');
+              users[username] = { name, username, passHash };
+              writeLocalJson(LOCAL_USERS_KEY, users);
+              writeLocalJson('wf_local_data_' + username, emptyData());
+              writeLocalJson(LOCAL_SESSION_KEY, username);
+              enterApp({ name, username }, emptyData());
+            } else {
+              const u = users[username];
+              if (!u || u.passHash !== passHash) return showAuthError('Invalid username or password.');
+              writeLocalJson(LOCAL_SESSION_KEY, username);
+              const data = readLocalJson('wf_local_data_' + username, emptyData());
+              enterApp({ name: u.name, username: u.username }, data);
+            }
+          }
+        } catch (err) {
+          showAuthError('Network error. Please try again.');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function enterApp(user, data) {
+        currentUser = user;
+        state = Object.assign(emptyData(), data || {});
+        document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+        document.getElementById('userGreeting').textContent = `Hi, ${user.name}`;
+        document.getElementById('dataModalAccountInfo').textContent =
+          `Signed in as ${user.name} (@${user.username}) • ${useCloudApi ? 'Synced to Vercel Cloud DB' : 'Local Preview Storage'}`;
+        document.getElementById('cloudSyncPill').textContent = useCloudApi ? 'Cloud Synced' : 'Local Vault';
+        document.getElementById('authForm').reset();
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        populateFundDropdown();
+        switchTab('portfolio');
+        syncAllAllowedFunds(true);
+      }
+
+      async function handleLogout() {
+        if (useCloudApi) {
+          try {
+            await fetch(getApiBase() + '/api/auth/logout', { method: 'POST' });
+          } catch {}
+        } else {
+          try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch {}
+        }
+        currentUser = null;
+        state = emptyData();
+        showAuthScreen('login');
+        toast('Signed out securely', 'info');
+      }
+
+      function saveState() {
+        if (!currentUser) return;
+        const pill = document.getElementById('cloudSyncPill');
+        if (useCloudApi) {
+          pill.textContent = 'Saving...';
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(async () => {
+            try {
+              const res = await fetch(getApiBase() + '/api/data', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(state)
+              });
+              pill.textContent = res.ok ? 'Cloud Synced' : 'Sync Error';
+            } catch {
+              pill.textContent = 'Offline';
+            }
+          }, 250);
+        } else {
+          writeLocalJson('wf_local_data_' + currentUser.username, state);
+          pill.textContent = 'Local Vault';
+        }
+      }
+
+      // ==================== HELPERS ====================
+      function fmtINR(val, decimals = 0) {
+        const num = Number(val) || 0;
+        const abs = Math.abs(num);
+        const formatted = abs.toLocaleString('en-IN', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+        return (num < 0 ? '-₹' : '₹') + formatted;
+      }
+
+      function fmtNav(val) {
+        const num = Number(val) || 0;
+        const abs = Math.abs(num);
+        const formatted = abs.toLocaleString('en-IN', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 4
+        });
+        return (num < 0 ? '-₹' : '₹') + formatted;
+      }
+
+      const NAV_MONTH_MAP = {
+        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+      };
+
+      function parseNavDateMs(dateStr) {
+        const s = String(dateStr || '').trim();
+        if (!s) return 0;
+
+        let m = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+        if (m) {
+          const mon = NAV_MONTH_MAP[m[2].toLowerCase()];
+          if (mon !== undefined) return Date.UTC(Number(m[3]), mon, Number(m[1]));
+        }
+
+        m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+        if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+
+        m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+
+        const parsed = Date.parse(s);
+        return Number.isFinite(parsed) ? parsed : 0;
+      }
+
+      function shouldApplyNav(existingDate, incomingDate) {
+        if (!existingDate) return true;
+        if (!incomingDate) return false;
+        return parseNavDateMs(incomingDate) >= parseNavDateMs(existingDate);
+      }
+
+      function esc(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function toast(msg, kind = 'ok') {
+        const box = document.getElementById('toastBox');
+        const el = document.createElement('div');
+        const bg = kind === 'err' ? 'bg-rose-600' : kind === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+        el.className = `pointer-events-auto ${bg} text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 250);
+        }, 2500);
+      }
+
+      // ==================== AUTO FD / RD DAILY VALUE ====================
+      function computeDeposit(h) {
+        const rate = Number(h.rate) || 0;
+        const tenureMonths = Math.max(1, Number(h.tenureMonths) || 12);
+        const start = h.startDate ? new Date(h.startDate + 'T00:00:00') : new Date();
+        const today = new Date();
+        const maturityDate = new Date(start);
+        maturityDate.setMonth(maturityDate.getMonth() + tenureMonths);
+
+        const effectiveToday = today > maturityDate ? maturityDate : today;
+        const msElapsed = Math.max(0, effectiveToday - start);
+        const yearsElapsed = msElapsed / (1000 * 60 * 60 * 24 * 365);
+        const totalYears = tenureMonths / 12;
+
+        if (h.subtype === 'RD') {
+          const monthly = Number(h.amount) || 0;
+          let monthsPaid = (effectiveToday.getFullYear() - start.getFullYear()) * 12 + (effectiveToday.getMonth() - start.getMonth()) + 1;
+          if (effectiveToday.getDate() < start.getDate()) monthsPaid -= 1;
+          monthsPaid = Math.max(0, Math.min(tenureMonths, monthsPaid));
+
+          const investedSoFar = monthly * monthsPaid;
+          let currentVal = 0;
+          for (let k = 0; k < monthsPaid; k++) {
+            const instDate = new Date(start);
+            instDate.setMonth(instDate.getMonth() + k);
+            const tYears = Math.max(0, (effectiveToday - instDate) / (1000 * 60 * 60 * 24 * 365));
+            currentVal += monthly * Math.pow(1 + rate / 400, 4 * tYears);
+          }
+
+          let maturityVal = 0;
+          for (let k = 0; k < tenureMonths; k++) {
+            const remYears = (tenureMonths - k) / 12;
+            maturityVal += monthly * Math.pow(1 + rate / 400, 4 * remYears);
+          }
+
+          return {
+            invested: investedSoFar,
+            current: currentVal,
+            maturityVal,
+            detail: `${monthsPaid}/${tenureMonths} installments • ${rate}% p.a.`
+          };
+        } else {
+          const principal = Number(h.amount) || 0;
+          const currentVal = principal * Math.pow(1 + rate / 400, 4 * yearsElapsed);
+          const maturityVal = principal * Math.pow(1 + rate / 400, 4 * totalYears);
+          return {
+            invested: principal,
+            current: currentVal,
+            maturityVal,
+            detail: `${rate}% p.a. • Matures ${maturityDate.toISOString().slice(0, 10)}`
+          };
+        }
+      }
+
+      function getHoldingValuation(h) {
+        if (h.type === 'mf') {
+          return { invested: Number(h.invested) || 0, current: (Number(h.units) || 0) * (Number(h.nav) || 0) };
+        }
+        if (h.type === 'deposit') {
+          const d = computeDeposit(h);
+          return { invested: d.invested, current: d.current, depositInfo: d };
+        }
+        return { invested: Number(h.invested) || 0, current: Number(h.current) || 0 };
+      }
+
+      // ==================== LIVE AMFI NAV FETCHING (SERVER PROXY + DIRECT FALLBACK) ====================
+      async function fetchWithTimeout(url, ms = 12000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
+        try {
+          const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const ct = res.headers.get('content-type') || '';
+          if (!ct.includes('application/json')) throw new Error('Non-JSON response');
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function storeNavInCache(schemeCode, entry) {
+        const prev = liveNavCache[schemeCode];
+        if (!prev || shouldApplyNav(prev.date, entry.date)) {
+          liveNavCache[schemeCode] = entry;
+          return entry;
+        }
+        return prev;
+      }
+
+      async function fetchAllNavsBatch(force = false) {
+        const base = getApiBase();
+        if (!base) return null;
+        try {
+          const qs = force ? `?force=1&_=${Date.now()}` : '';
+          const json = await fetchWithTimeout(`${base}/api/nav${qs}`, 15000);
+          if (json && json.navs && typeof json.navs === 'object') {
+            return json.navs;
+          }
+        } catch {}
+        return null;
+      }
+
+      async function fetchLatestNav(schemeCode, force = false) {
+        const base = getApiBase();
+        if (base) {
+          try {
+            const qs = force ? `&force=1&_=${Date.now()}` : '';
+            const json = await fetchWithTimeout(`${base}/api/nav?code=${encodeURIComponent(schemeCode)}${qs}`, 15000);
+            if (json && json.nav && !isNaN(Number(json.nav))) {
+              const result = {
+                nav: Number(json.nav),
+                date: json.date || '',
+                source: json.source || 'amfi',
+                live: true
+              };
+              return storeNavInCache(schemeCode, result);
+            }
+          } catch {}
+        }
+
+        const endpoints = [
+          `${MFAPI_BASE}/mf/${encodeURIComponent(schemeCode)}/latest`,
+          `${MFAPI_BASE}/mf/${encodeURIComponent(schemeCode)}`
+        ];
+        for (const url of endpoints) {
+          try {
+            const json = await fetchWithTimeout(url, 10000);
+            const latest = json && Array.isArray(json.data) && json.data[0];
+            if (latest && latest.nav && !isNaN(parseFloat(latest.nav))) {
+              const result = {
+                nav: parseFloat(latest.nav),
+                date: latest.date || '',
+                source: 'mfapi',
+                live: true
+              };
+              return storeNavInCache(schemeCode, result);
+            }
+          } catch {}
+        }
+        throw new Error('Could not fetch live NAV');
+      }
+
+      async function syncAllAllowedFunds(silent = false) {
+        const badge = document.getElementById('navSyncBadge');
+        badge.textContent = 'Fetching live AMFI NAVs...';
+        const force = !silent;
+
+        const fetchedByCode = {};
+        const batch = await fetchAllNavsBatch(force);
+        if (batch) {
+          ALLOWED_FUNDS.forEach(f => {
+            const item = batch[f.schemeCode];
+            if (item && item.nav && !isNaN(Number(item.nav))) {
+              fetchedByCode[f.schemeCode] = storeNavInCache(f.schemeCode, {
+                nav: Number(item.nav),
+                date: item.date || '',
+                source: item.source || 'amfi',
+                live: true
+              });
+            }
+          });
+        }
+
+        const missingFunds = ALLOWED_FUNDS.filter(f => !fetchedByCode[f.schemeCode]);
+        if (missingFunds.length > 0) {
+          const fallbackResults = await Promise.allSettled(
+            missingFunds.map(f => fetchLatestNav(f.schemeCode, force))
+          );
+          fallbackResults.forEach((r, idx) => {
+            if (r.status === 'fulfilled' && r.value) {
+              fetchedByCode[missingFunds[idx].schemeCode] = r.value;
+            }
+          });
+        }
+
+        let liveCount = 0;
+        let amfiCount = 0;
+        let updatedHoldings = 0;
+        let latestDate = '';
+        let latestDateMs = 0;
+
+        ALLOWED_FUNDS.forEach(fund => {
+          const entry = fetchedByCode[fund.schemeCode];
+          if (!entry) return;
+          liveCount++;
+          if (entry.source === 'amfi') amfiCount++;
+
+          const ms = parseNavDateMs(entry.date);
+          if (entry.date && ms >= latestDateMs) {
+            latestDateMs = ms;
+            latestDate = entry.date;
+          }
+
+          state.holdings.forEach(h => {
+            if (h.type === 'mf' && h.schemeCode === fund.schemeCode) {
+              if (!h.nav || shouldApplyNav(h.navDate, entry.date)) {
+                if (h.nav !== entry.nav || h.navDate !== entry.date || h.navSource !== entry.source) {
+                  h.nav = entry.nav;
+                  h.navDate = entry.date;
+                  h.navSource = entry.source;
+                  updatedHoldings++;
+                }
+              }
+            }
+          });
+        });
+
+        if (updatedHoldings > 0) saveState();
+        populateFundDropdown();
+        renderPortfolio();
+        renderSavings();
+
+        if (liveCount === ALLOWED_FUNDS.length && amfiCount === ALLOWED_FUNDS.length) {
+          badge.textContent = `Live AMFI NAV${latestDate ? ' • ' + latestDate : ''}`;
+          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+          if (!silent) toast('All 5 mutual fund NAVs updated from AMFI');
+        } else if (liveCount === ALLOWED_FUNDS.length) {
+          badge.textContent = `NAV synced (${amfiCount}/${ALLOWED_FUNDS.length} AMFI)${latestDate ? ' • ' + latestDate : ''}`;
+          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+          if (!silent) toast('Updated NAVs (some from fallback source)', 'info');
+        } else if (liveCount > 0) {
+          badge.textContent = `Live NAV (${liveCount}/${ALLOWED_FUNDS.length} synced)${latestDate ? ' • ' + latestDate : ''}`;
+          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+          if (!silent) toast(`Synced ${liveCount} of ${ALLOWED_FUNDS.length} fund NAVs`, 'info');
+        } else {
+          badge.textContent = 'Using last saved NAV';
+          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+          if (!silent) toast('AMFI server unreachable right now; kept saved NAVs', 'info');
+        }
+      }
+
+      function populateFundDropdown() {
+        const sel = document.getElementById('mfFundSelect');
+        const currentVal = sel.value;
+        sel.innerHTML = `<option value="">-- Choose one of your 5 funds --</option>` +
+          ALLOWED_FUNDS.map(f => {
+            const cached = liveNavCache[f.schemeCode];
+            const navLabel = cached ? ` (NAV ${fmtNav(cached.nav)})` : '';
+            return `<option value="${f.schemeCode}">${esc(f.name)}${navLabel}</option>`;
+          }).join('');
+        if (currentVal) sel.value = currentVal;
+      }
+
+      async function handleFundSelectChange(schemeCode) {
+        const fund = ALLOWED_FUNDS.find(f => f.schemeCode === schemeCode);
+        if (!fund) {
+          document.getElementById('mfSelectedName').textContent = 'Choose a fund above';
+          document.getElementById('mfSelectedMeta').textContent = 'Auto-fetches latest AMFI unit price';
+          document.getElementById('mfLiveNavDisplay').textContent = '--';
+          document.getElementById('mfNavInput').value = '';
+          updateMfPreview();
+          return;
+        }
+
+        document.getElementById('mfSelectedName').textContent = fund.name;
+        document.getElementById('mfSelectedMeta').textContent = 'Checking today\'s AMFI NAV...';
+        document.getElementById('mfLiveNavDisplay').textContent = '...';
+
+        try {
+          const live = await fetchLatestNav(fund.schemeCode, false);
+          document.getElementById('mfNavInput').value = live.nav;
+          document.getElementById('mfLiveNavDisplay').textContent = fmtNav(live.nav);
+          const srcLabel = live.source === 'amfi' ? 'Live AMFI NAV' : 'Fallback NAV (mfapi)';
+          document.getElementById('mfSelectedMeta').textContent = `${srcLabel} • ${live.date} • Code ${fund.schemeCode}`;
+          updateMfPreview();
+        } catch {
+          const cached = liveNavCache[fund.schemeCode];
+          const fallbackNav = cached ? cached.nav : fund.fallbackNav;
+          const fallbackDate = (cached && cached.date) ? cached.date : fund.fallbackDate;
+          document.getElementById('mfNavInput').value = fallbackNav;
+          document.getElementById('mfLiveNavDisplay').textContent = fmtNav(fallbackNav);
+          document.getElementById('mfSelectedMeta').textContent = `Last known NAV (${fallbackDate}, editable) • Code ${fund.schemeCode}`;
+          updateMfPreview();
+        }
+      }
+
+      function updateMfPreview() {
+        const units = Number(document.getElementById('mfUnits').value) || 0;
+        const nav = Number(document.getElementById('mfNavInput').value) || 0;
+        const invested = Number(document.getElementById('mfInvested').value) || 0;
+        const val = units * nav;
+        const pnl = val - invested;
+        const el = document.getElementById('mfCalcPreview');
+        if (val > 0 && invested > 0) {
+          const pct = ((pnl / invested) * 100).toFixed(1);
+          el.textContent = `${fmtINR(val)} (${pnl >= 0 ? '+' : ''}${fmtINR(pnl)} / ${pct}%)`;
+        } else {
+          el.textContent = fmtINR(val);
+        }
+      }
+
+      function updateFdPreview() {
+        const mock = {
+          subtype: document.getElementById('fdSubtype').value,
+          amount: Number(document.getElementById('fdAmount').value) || 0,
+          rate: Number(document.getElementById('fdRate').value) || 0,
+          startDate: document.getElementById('fdStartDate').value,
+          tenureMonths: Number(document.getElementById('fdTenureMonths').value) || 12
+        };
+        const res = computeDeposit(mock);
+        document.getElementById('fdTodayPreview').textContent = fmtINR(res.current);
+        document.getElementById('fdMaturityPreview').textContent = fmtINR(res.maturityVal);
+      }
+
+      // ==================== RENDERING ====================
+      function renderPortfolio() {
+        let totalInv = 0, totalCur = 0, totalSip = 0;
+        state.holdings.forEach(h => {
+          const v = getHoldingValuation(h);
+          totalInv += v.invested;
+          totalCur += v.current;
+          if (h.type === 'mf') totalSip += Number(h.sip) || 0;
+          if (h.type === 'deposit' && h.subtype === 'RD') totalSip += Number(h.amount) || 0;
+        });
+
+        const pnl = totalCur - totalInv;
+        const pnlPct = totalInv > 0 ? ((pnl / totalInv) * 100).toFixed(2) : '0.00';
+
+        document.getElementById('portCurrentVal').textContent = fmtINR(totalCur);
+        document.getElementById('portInvestedVal').textContent = fmtINR(totalInv);
+        const pnlEl = document.getElementById('portPnlVal');
+        pnlEl.textContent = `${pnl >= 0 ? '+' : ''}${fmtINR(pnl)} (${pnl >= 0 ? '+' : ''}${pnlPct}%)`;
+        pnlEl.className = `text-xl sm:text-2xl font-bold mt-0.5 ${pnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+        document.getElementById('portSipSummary').textContent = `Monthly SIP / RD: ${fmtINR(totalSip)}`;
+
+        document.querySelectorAll('.filter-pill').forEach(btn => {
+          const active = btn.dataset.filter === holdingFilter;
+          btn.className = active
+            ? 'filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+            : 'filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+        });
+
+        const list = state.holdings.filter(h => holdingFilter === 'all' || h.type === holdingFilter);
+        document.getElementById('holdingCountLabel').textContent = `${list.length} holding${list.length === 1 ? '' : 's'}`;
+
+        const container = document.getElementById('holdingsList');
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Your 5 Coin Mutual Funds</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tap any fund to add your units &amp; invested amount</p>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${ALLOWED_FUNDS.map(f => {
+                  const cached = liveNavCache[f.schemeCode];
+                  const navVal = cached ? cached.nav : f.fallbackNav;
+                  const navDate = cached && cached.date ? cached.date : (f.fallbackDate || 'Saved');
+                  return `
+                    <div class="py-3 flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${esc(f.name)}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          NAV <span class="font-semibold text-slate-800 dark:text-slate-200">${fmtNav(navVal)}</span>
+                          <span class="text-slate-400"> • ${esc(navDate)}</span>
+                        </p>
+                      </div>
+                      <button type="button" data-quick-mf="${f.schemeCode}" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-semibold shrink-0 transition-colors">
+                        + Add Units
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = list.map(h => {
+          const v = getHoldingValuation(h);
+          const gain = v.current - v.invested;
+          const pct = v.invested > 0 ? ((gain / v.invested) * 100).toFixed(2) : '0.00';
+          const isPos = gain >= 0;
+
+          let subline = '', tag = '';
+          if (h.type === 'mf') {
+            tag = `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${esc(h.platform || 'Zerodha Coin')}</span>`;
+            subline = `${Number(h.units).toLocaleString('en-IN', { maximumFractionDigits: 3 })} units • NAV ${fmtNav(h.nav)}${h.navDate ? ' (' + esc(h.navDate) + ')' : ''}${Number(h.sip) > 0 ? ' • SIP ' + fmtINR(h.sip) + '/mo' : ''}`;
+          } else if (h.type === 'deposit') {
+            tag = `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">${esc(h.subtype)} • Auto-accruing</span>`;
+            subline = `${v.depositInfo.detail} • Maturity ${fmtINR(v.depositInfo.maturityVal)}`;
+          } else {
+            tag = `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${esc(h.platform || 'Other')}</span>`;
+            subline = 'Manual valuation';
+          }
+
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap mb-1">${tag}</div>
+                  <h4 class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${esc(h.name)}</h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${subline}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button data-edit-h="${h.id}" type="button" aria-label="Edit holding" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button data-del-h="${h.id}" type="button" aria-label="Delete holding" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                <div>
+                  <p class="text-slate-400">Invested</p>
+                  <p class="font-semibold text-slate-700 dark:text-slate-200 mt-0.5">${fmtINR(v.invested)}</p>
+                </div>
+                <div>
+                  <p class="text-slate-400">Current</p>
+                  <p class="font-bold text-slate-900 dark:text-white mt-0.5">${fmtINR(v.current)}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-slate-400">P&amp;L</p>
+                  <p class="font-bold mt-0.5 ${isPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                    ${isPos ? '+' : ''}${fmtINR(gain)} (${isPos ? '+' : ''}${pct}%)
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      }
+
+      function filterMonth(items) {
+        if (selectedMonth === 'all') return items;
+        return items.filter(x => (x.date || '').startsWith(selectedMonth));
+      }
+
+      function renderExpenses() {
+        const mExp = filterMonth(state.expenses);
+        const total = mExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const budget = Number(state.monthlyBudget) || 1;
+        const pct = Math.min(100, Math.round((total / budget) * 100));
+        const left = budget - total;
+
+        document.getElementById('expMonthTotal').textContent = fmtINR(total);
+        document.getElementById('budgetChipVal').textContent = fmtINR(budget);
+        const bar = document.getElementById('expBudgetBar');
+        bar.style.width = `${pct}%`;
+        bar.className = `h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+        document.getElementById('expBudgetHint').textContent = left >= 0
+          ? `${fmtINR(left)} remaining in your monthly budget (${pct}% used)`
+          : `${fmtINR(Math.abs(left))} over your monthly budget`;
+
+        const catFilter = document.getElementById('expFilterCat').value;
+        const visible = mExp
+          .filter(e => catFilter === 'all' || e.category === catFilter)
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const el = document.getElementById('expensesList');
+        if (visible.length === 0) {
+          el.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">No expenses recorded yet. Use the form above to add one.</p>`;
+          return;
+        }
+        el.innerHTML = visible.map(e => `
+          <div class="py-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${esc(e.title)}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${esc(e.category)} • ${esc(e.date)}</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm font-bold text-rose-600 dark:text-rose-400">-${fmtINR(e.amount)}</span>
+              <button data-del-exp="${e.id}" type="button" aria-label="Delete expense" class="p-1 rounded-lg text-slate-400 hover:text-rose-600">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+        lucide.createIcons();
+      }
+
+      function renderSavings() {
+        const mInc = filterMonth(state.incomes);
+        const mExp = filterMonth(state.expenses);
+        const incTotal = mInc.reduce((s, i) => s + Number(i.amount || 0), 0);
+        const expTotal = mExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const net = incTotal - expTotal;
+        const rate = incTotal > 0 ? ((net / incTotal) * 100).toFixed(1) : '0.0';
+
+        document.getElementById('savIncomeTotal').textContent = fmtINR(incTotal);
+        document.getElementById('savExpenseTotal').textContent = fmtINR(expTotal);
+        document.getElementById('savNetTotal').textContent = fmtINR(net);
+        document.getElementById('savRateText').textContent = `${rate}% savings rate`;
+
+        const incEl = document.getElementById('incomeList');
+        if (mInc.length === 0) {
+          incEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No income entries yet.</p>`;
+        } else {
+          incEl.innerHTML = mInc.map(i => `
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate">${esc(i.source)}</p>
+                <p class="text-xs text-slate-400">${esc(i.date)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-bold text-emerald-600 dark:text-emerald-400">+${fmtINR(i.amount)}</span>
+                <button data-del-inc="${i.id}" type="button" aria-label="Delete income" class="p-1 text-slate-400 hover:text-rose-600">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        const byPlatform = {};
+        let totalCur = 0;
+        state.holdings.forEach(h => {
+          const val = getHoldingValuation(h).current;
+          totalCur += val;
+          const p = h.platform || (h.type === 'deposit' ? h.name : 'Other');
+          byPlatform[p] = (byPlatform[p] || 0) + val;
+        });
+        const sorted = Object.entries(byPlatform).sort((a, b) => b[1] - a[1]);
+        const whereEl = document.getElementById('whereInvestedList');
+        if (sorted.length === 0) {
+          whereEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Add mutual funds or FD/RD to see breakdown.</p>`;
+        } else {
+          whereEl.innerHTML = sorted.map(([p, val]) => {
+            const pct = totalCur > 0 ? Math.round((val / totalCur) * 100) : 0;
+            return `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="font-medium text-slate-700 dark:text-slate-200">${esc(p)}</span>
+                  <span class="font-bold">${fmtINR(val)} <span class="font-normal text-slate-400">(${pct}%)</span></span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-indigo-500" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        lucide.createIcons();
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.view-panel').forEach(v => v.classList.add('hidden'));
+        document.getElementById('view-' + tab).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const on = btn.dataset.tab === tab;
+          btn.className = on
+            ? 'tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all'
+            : 'tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+        });
+        renderAll();
+      }
+
+      function renderAll() {
+        renderPortfolio();
+        renderExpenses();
+        renderSavings();
+      }
+
+      // ==================== MODAL HELPERS ====================
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+      function askPrompt({ title, desc, val, showInput = true, okText = 'Confirm', onOk }) {
+        document.getElementById('promptTitle').textContent = title;
+        document.getElementById('promptDesc').textContent = desc;
+        const inp = document.getElementById('promptInput');
+        inp.style.display = showInput ? 'block' : 'none';
+        inp.value = val !== undefined ? val : '';
+        document.getElementById('promptOkBtn').textContent = okText;
+        promptHandler = () => {
+          onOk(showInput ? Number(inp.value) : true);
+          closeModal('promptModal');
+        };
+        openModal('promptModal');
+      }
+
+      function openAddMfModal(preselectCode = '') {
+        document.getElementById('mfModalTitle').textContent = 'Add Mutual Fund';
+        document.getElementById('mfForm').reset();
+        document.getElementById('mfEditId').value = '';
+        document.getElementById('mfPlatform').value = 'Zerodha Coin';
+        populateFundDropdown();
+        document.getElementById('mfFundSelect').value = preselectCode;
+        handleFundSelectChange(preselectCode);
+        openModal('mfModal');
+      }
+
+      // ==================== EVENTS ====================
+      document.getElementById('authTabLogin').addEventListener('click', () => setAuthMode('login'));
+      document.getElementById('authTabRegister').addEventListener('click', () => setAuthMode('register'));
+      document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
+      document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        saveState();
+      });
+
+      document.getElementById('openDataModalBtn').addEventListener('click', () => openModal('dataModal'));
+      document.getElementById('refreshAllNavBtn').addEventListener('click', () => syncAllAllowedFunds(false));
+
+      document.getElementById('holdingFilterPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        holdingFilter = btn.dataset.filter;
+        renderPortfolio();
+      });
+
+      document.getElementById('addMfBtn').addEventListener('click', () => openAddMfModal(''));
+      document.getElementById('mfFundSelect').addEventListener('change', (e) => handleFundSelectChange(e.target.value));
+      ['mfUnits', 'mfInvested', 'mfNavInput'].forEach(id => document.getElementById(id).addEventListener('input', updateMfPreview));
+
+      document.getElementById('mfForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('mfEditId').value;
+        const code = document.getElementById('mfFundSelect').value;
+        const fund = ALLOWED_FUNDS.find(f => f.schemeCode === code);
+        if (!fund) return toast('Please select one of your 5 mutual funds', 'err');
+        const cached = liveNavCache[code];
+        const payload = {
+          id: id || 'h-' + Date.now(),
+          type: 'mf',
+          schemeCode: fund.schemeCode,
+          name: fund.name,
+          platform: document.getElementById('mfPlatform').value.trim() || 'Zerodha Coin',
+          units: Number(document.getElementById('mfUnits').value) || 0,
+          invested: Number(document.getElementById('mfInvested').value) || 0,
+          nav: Number(document.getElementById('mfNavInput').value) || fund.fallbackNav,
+          navDate: (cached && cached.date) || fund.fallbackDate || '',
+          navSource: (cached && cached.source) || 'saved',
+          sip: Number(document.getElementById('mfSip').value) || 0
+        };
+        if (id) {
+          state.holdings = state.holdings.map(h => h.id === id ? payload : h);
+          toast('Mutual fund updated');
+        } else {
+          state.holdings.unshift(payload);
+          toast(`${fund.name} added`);
+        }
+        saveState();
+        closeModal('mfModal');
+        renderAll();
+      });
+
+      function setFdSubtype(sub) {
+        document.getElementById('fdSubtype').value = sub;
+        const isFd = sub === 'FD';
+        document.getElementById('typeFdBtn').className = isFd
+          ? 'py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 shadow-sm'
+          : 'py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-500';
+        document.getElementById('typeRdBtn').className = !isFd
+          ? 'py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 shadow-sm'
+          : 'py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-500';
+        document.getElementById('fdAmountLabel').textContent = isFd ? 'Deposit Principal (₹) *' : 'Monthly RD Installment (₹) *';
+        updateFdPreview();
+      }
+
+      document.getElementById('typeFdBtn').addEventListener('click', () => setFdSubtype('FD'));
+      document.getElementById('typeRdBtn').addEventListener('click', () => setFdSubtype('RD'));
+      ['fdAmount', 'fdRate', 'fdStartDate', 'fdTenureMonths'].forEach(id => document.getElementById(id).addEventListener('input', updateFdPreview));
+
+      document.getElementById('addFdBtn').addEventListener('click', () => {
+        document.getElementById('fdModalTitle').textContent = 'Add FD / RD';
+        document.getElementById('fdForm').reset();
+        document.getElementById('fdEditId').value = '';
+        document.getElementById('fdStartDate').value = '2026-06-01';
+        document.getElementById('fdTenureMonths').value = 12;
+        setFdSubtype('FD');
+        openModal('fdModal');
+      });
+
+      document.getElementById('fdForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('fdEditId').value;
+        const name = document.getElementById('fdName').value.trim();
+        const payload = {
+          id: id || 'h-' + Date.now(),
+          type: 'deposit',
+          subtype: document.getElementById('fdSubtype').value,
+          name,
+          platform: name,
+          amount: Number(document.getElementById('fdAmount').value) || 0,
+          rate: Number(document.getElementById('fdRate').value) || 0,
+          startDate: document.getElementById('fdStartDate').value,
+          tenureMonths: Number(document.getElementById('fdTenureMonths').value) || 12
+        };
+        if (id) {
+          state.holdings = state.holdings.map(h => h.id === id ? payload : h);
+          toast('Deposit updated');
+        } else {
+          state.holdings.unshift(payload);
+          toast(`${payload.subtype} added with auto-accrual`);
+        }
+        saveState();
+        closeModal('fdModal');
+        renderAll();
+      });
+
+      document.getElementById('addOtherBtn').addEventListener('click', () => {
+        document.getElementById('otherModalTitle').textContent = 'Add Other Investment';
+        document.getElementById('otherForm').reset();
+        document.getElementById('otherEditId').value = '';
+        openModal('otherModal');
+      });
+
+      document.getElementById('otherForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('otherEditId').value;
+        const payload = {
+          id: id || 'h-' + Date.now(),
+          type: 'other',
+          name: document.getElementById('otherName').value.trim(),
+          platform: document.getElementById('otherPlatform').value.trim(),
+          invested: Number(document.getElementById('otherInvested').value) || 0,
+          current: Number(document.getElementById('otherCurrent').value) || 0
+        };
+        if (id) state.holdings = state.holdings.map(h => h.id === id ? payload : h);
+        else state.holdings.unshift(payload);
+        saveState();
+        closeModal('otherModal');
+        toast('Investment saved');
+        renderAll();
+      });
+
+      document.getElementById('holdingsList').addEventListener('click', (e) => {
+        const quickMf = e.target.closest('[data-quick-mf]');
+        if (quickMf) return openAddMfModal(quickMf.dataset.quickMf);
+        const editBtn = e.target.closest('[data-edit-h]');
+        if (editBtn) {
+          const h = state.holdings.find(x => x.id === editBtn.dataset.editH);
+          if (!h) return;
+          if (h.type === 'mf') {
+            document.getElementById('mfModalTitle').textContent = 'Edit Mutual Fund';
+            document.getElementById('mfEditId').value = h.id;
+            populateFundDropdown();
+            document.getElementById('mfFundSelect').value = h.schemeCode || '';
+            document.getElementById('mfSelectedName').textContent = h.name;
+            document.getElementById('mfSelectedMeta').textContent = h.navDate ? `AMFI NAV • ${h.navDate}` : 'Saved NAV';
+            document.getElementById('mfLiveNavDisplay').textContent = fmtNav(h.nav);
+            document.getElementById('mfUnits').value = h.units;
+            document.getElementById('mfInvested').value = h.invested;
+            document.getElementById('mfNavInput').value = h.nav;
+            document.getElementById('mfSip').value = h.sip || 0;
+            document.getElementById('mfPlatform').value = h.platform || 'Zerodha Coin';
+            updateMfPreview();
+            openModal('mfModal');
+          } else if (h.type === 'deposit') {
+            document.getElementById('fdModalTitle').textContent = `Edit ${h.subtype}`;
+            document.getElementById('fdEditId').value = h.id;
+            document.getElementById('fdName').value = h.name;
+            document.getElementById('fdAmount').value = h.amount;
+            document.getElementById('fdRate').value = h.rate;
+            document.getElementById('fdStartDate').value = h.startDate;
+            document.getElementById('fdTenureMonths').value = h.tenureMonths;
+            setFdSubtype(h.subtype || 'FD');
+            openModal('fdModal');
+          } else {
+            document.getElementById('otherModalTitle').textContent = 'Edit Investment';
+            document.getElementById('otherEditId').value = h.id;
+            document.getElementById('otherName').value = h.name;
+            document.getElementById('otherPlatform').value = h.platform;
+            document.getElementById('otherInvested').value = h.invested;
+            document.getElementById('otherCurrent').value = h.current;
+            openModal('otherModal');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-h]');
+        if (delBtn) {
+          state.holdings = state.holdings.filter(x => x.id !== delBtn.dataset.delH);
+          saveState();
+          renderAll();
+          toast('Holding removed', 'info');
+        }
+      });
+
+      document.getElementById('expDate').value = '2026-12-31';
+      document.getElementById('incDate').value = '2026-12-01';
+
+      document.getElementById('expMonthSelect').addEventListener('change', (e) => {
+        selectedMonth = e.target.value;
+        renderExpenses();
+        renderSavings();
+      });
+
+      document.getElementById('expFilterCat').addEventListener('change', renderExpenses);
+
+      document.getElementById('editBudgetBtn').addEventListener('click', () => {
+        askPrompt({
+          title: 'Monthly Budget (₹)',
+          desc: 'Set your monthly spending limit.',
+          val: state.monthlyBudget,
+          okText: 'Save',
+          onOk: (val) => {
+            if (val > 0) {
+              state.monthlyBudget = val;
+              saveState();
+              renderExpenses();
+              toast('Budget updated');
+            }
+          }
+        });
+      });
+
+      document.getElementById('inlineExpenseForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.expenses.unshift({
+          id: 'e-' + Date.now(),
+          title: document.getElementById('expTitle').value.trim(),
+          amount: Number(document.getElementById('expAmount').value) || 0,
+          category: document.getElementById('expCategory').value,
+          date: document.getElementById('expDate').value
+        });
+        document.getElementById('expTitle').value = '';
+        document.getElementById('expAmount').value = '';
+        saveState();
+        renderExpenses();
+        renderSavings();
+        toast('Expense added');
+      });
+
+      document.getElementById('expensesList').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del-exp]');
+        if (!del) return;
+        state.expenses = state.expenses.filter(x => x.id !== del.dataset.delExp);
+        saveState();
+        renderExpenses();
+        renderSavings();
+        toast('Expense deleted', 'info');
+      });
+
+      document.getElementById('inlineIncomeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.incomes.unshift({
+          id: 'i-' + Date.now(),
+          source: document.getElementById('incSource').value.trim(),
+          amount: Number(document.getElementById('incAmount').value) || 0,
+          date: document.getElementById('incDate').value
+        });
+        document.getElementById('incSource').value = '';
+        document.getElementById('incAmount').value = '';
+        saveState();
+        renderSavings();
+        toast('Income added');
+      });
+
+      document.getElementById('incomeList').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del-inc]');
+        if (!del) return;
+        state.incomes = state.incomes.filter(x => x.id !== del.dataset.delInc);
+        saveState();
+        renderSavings();
+        toast('Income deleted', 'info');
+      });
+
+      document.getElementById('promptOkBtn').addEventListener('click', () => {
+        if (typeof promptHandler === 'function') promptHandler();
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wealthflow-${currentUser ? currentUser.username : 'backup'}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Backup exported');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.holdings)) {
+              state = Object.assign(emptyData(), parsed);
+              saveState();
+              renderAll();
+              closeModal('dataModal');
+              toast('Backup imported');
+            }
+          } catch {
+            toast('Invalid backup file', 'err');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        closeModal('dataModal');
+        askPrompt({
+          title: 'Clear All &amp; Start Empty?',
+          desc: 'This clears all holdings, expenses, and income for your account.',
+          showInput: false,
+          okText: 'Clear All',
+          onOk: () => {
+            state.holdings = [];
+            state.expenses = [];
+            state.incomes = [];
+            saveState();
+            renderAll();
+            toast('Cleared — ready for fresh entries', 'info');
+          }
+        });
+      });
+
+      // Boot
+      detectBackendAndSession();
+    })();
+  </script>
+</body>
+</html>
