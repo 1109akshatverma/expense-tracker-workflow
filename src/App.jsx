@@ -10,6 +10,7 @@ import MfModal from './components/MfModal.jsx';
 import FdModal from './components/FdModal.jsx';
 import OtherModal from './components/OtherModal.jsx';
 import DataModal from './components/DataModal.jsx';
+import AutomationModal from './components/AutomationModal.jsx';
 import PromptModal from './components/PromptModal.jsx';
 import {
   ALLOWED_FUNDS,
@@ -63,6 +64,7 @@ export default function App() {
   const [fdModal, setFdModal] = useState({ open: false, editing: null });
   const [otherModal, setOtherModal] = useState({ open: false, editing: null });
   const [dataModalOpen, setDataModalOpen] = useState(false);
+  const [automationOpen, setAutomationOpen] = useState(false);
   const [promptState, setPromptState] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [pendingExpenses, setPendingExpenses] = useState([]);
@@ -650,6 +652,7 @@ export default function App() {
             onToggleSnow={handleToggleSnow}
             onToggleTheme={handleToggleTheme}
             onOpenSettings={() => setDataModalOpen(true)}
+            onOpenAutomation={() => setAutomationOpen(true)}
             onLogout={handleLogout}
             onQuickAddMf={() => setMfModal({ open: true, editing: null, preselectCode: '' })}
             onQuickAddFd={() => setFdModal({ open: true, editing: null })}
@@ -667,11 +670,16 @@ export default function App() {
               darkMode={Boolean(data.darkMode)}
               onToggleSnow={handleToggleSnow}
               onToggleTheme={handleToggleTheme}
+              onOpenAutomation={() => setAutomationOpen(true)}
               onOpenSettings={() => setDataModalOpen(true)}
               onLogout={handleLogout}
             />
 
-            <DesktopTopBar activeTab={activeTab} syncText={syncText} />
+            <DesktopTopBar
+              activeTab={activeTab}
+              syncText={syncText}
+              onOpenAutomation={() => setAutomationOpen(true)}
+            />
 
             <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 xl:px-10 py-5 lg:py-7 pb-16 space-y-6">
               {activeTab === 'portfolio' && (
@@ -706,6 +714,7 @@ export default function App() {
                   onApprovePending={handleApprovePending}
                   onApproveAllPending={handleApproveAllPending}
                   onDiscardPending={handleDiscardPending}
+                  onOpenAutomation={() => setAutomationOpen(true)}
                   onEditBudget={handleEditBudget}
                   titleInputRef={expTitleRef}
                 />
@@ -772,9 +781,19 @@ export default function App() {
         user={user}
         useCloudApi={useCloudApi}
         onClose={() => setDataModalOpen(false)}
+        onOpenAutomation={() => {
+          setDataModalOpen(false);
+          setAutomationOpen(true);
+        }}
         onExport={handleExportJson}
         onImport={handleImportJson}
         onClearAll={handleClearAll}
+      />
+
+      <AutomationModal
+        open={automationOpen}
+        useCloudApi={useCloudApi}
+        onClose={() => setAutomationOpen(false)}
         toast={toast}
       />
 

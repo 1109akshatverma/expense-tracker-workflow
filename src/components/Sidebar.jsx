@@ -1,6 +1,7 @@
 import {
   Landmark,
   LogOut,
+  Mic,
   MinusCircle,
   Moon,
   PieChart,
@@ -46,6 +47,7 @@ export function DesktopSidebar({
   onToggleSnow,
   onToggleTheme,
   onOpenSettings,
+  onOpenAutomation,
   onLogout,
   onQuickAddMf,
   onQuickAddFd,
@@ -141,6 +143,19 @@ export function DesktopSidebar({
             <MinusCircle className="w-4 h-4 text-rose-500" />
             <span>Log an Expense</span>
           </button>
+          <button
+            type="button"
+            onClick={onOpenAutomation}
+            className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-sky-800 dark:text-sky-200 bg-sky-100/65 dark:bg-sky-950/50 border border-sky-200/70 dark:border-sky-800/60 hover:bg-sky-200/70 dark:hover:bg-sky-900/60 transition-colors mt-1"
+          >
+            <span className="flex items-center gap-2.5">
+              <Mic className="w-4 h-4 text-sky-600 dark:text-sky-300" />
+              <span>Automate Expenses</span>
+            </span>
+            <span className="ny-badge text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+              SIRI
+            </span>
+          </button>
         </div>
       </div>
 
@@ -228,6 +243,7 @@ export function MobileHeader({
   darkMode,
   onToggleSnow,
   onToggleTheme,
+  onOpenAutomation,
   onOpenSettings,
   onLogout
 }) {
@@ -252,6 +268,16 @@ export function MobileHeader({
         </div>
 
         <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenAutomation}
+            aria-label="Automate expenses with Siri"
+            title="Automate with Siri"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold text-sky-700 dark:text-sky-200 bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200/70 dark:border-sky-800/60 mr-0.5"
+          >
+            <Mic className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Automate</span>
+          </button>
           <button
             type="button"
             onClick={onToggleSnow}
@@ -321,7 +347,7 @@ export function MobileHeader({
   );
 }
 
-export function DesktopTopBar({ activeTab, syncText }) {
+export function DesktopTopBar({ activeTab, syncText, onOpenAutomation }) {
   const meta = PAGE_META[activeTab] || PAGE_META.portfolio;
   return (
     <div className="hidden lg:block sticky top-0 z-20 frost-header">
@@ -334,6 +360,14 @@ export function DesktopTopBar({ activeTab, syncText }) {
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{meta.subtitle}</p>
         </div>
         <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenAutomation}
+            className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-xl bg-sky-100/85 dark:bg-sky-950/65 border border-sky-300/70 dark:border-sky-700/70 text-sky-900 dark:text-sky-100 hover:bg-sky-200/80 dark:hover:bg-sky-900/70 shadow-sm transition-colors"
+          >
+            <Mic className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
+            <span>Automate</span>
+          </button>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-white/75 dark:bg-slate-800/75 border border-sky-200/70 dark:border-slate-700/60 text-slate-600 dark:text-slate-300">
             {syncText}
           </span>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BarChart3, Pencil, PlusCircle, Trash2 } from 'lucide-react';
+import { BarChart3, Mic, Pencil, PlusCircle, Trash2 } from 'lucide-react';
 import PendingReviewCard from './PendingReviewCard.jsx';
 import {
   EXPENSE_CATEGORIES,
@@ -23,6 +23,7 @@ export default function ExpensesTab({
   onApprovePending,
   onApproveAllPending,
   onDiscardPending,
+  onOpenAutomation,
   onEditBudget,
   titleInputRef
 }) {
@@ -138,16 +139,26 @@ export default function ExpensesTab({
 
         {/* Add Expense Form */}
         <form onSubmit={handleSubmit} className="xl:col-span-7 frost-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Add an Expense</h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Quickly log spending to keep your budget on track
               </p>
             </div>
-            <span className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-500">
-              <PlusCircle className="w-4 h-4" />
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onOpenAutomation}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-sky-800 dark:text-sky-200 bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 hover:bg-sky-200/70 dark:hover:bg-sky-900/70 transition-colors"
+              >
+                <Mic className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
+                <span>Automate with Siri</span>
+              </button>
+              <span className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-500">
+                <PlusCircle className="w-4 h-4" />
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
