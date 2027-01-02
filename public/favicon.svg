@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="wfGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c4a6e" />
+      <stop offset="58%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <linearGradient id="goldDot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded winter brand badge -->
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#wfGrad)" />
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+  <!-- Crisp wallet icon matching Lucide Wallet -->
+  <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 23.5v19a4 4 0 0 0 4 4h20a3 3 0 0 0 3-3V27a3 3 0 0 0-3-3H22a3.5 3.5 0 0 1 0-7h18.5a2 2 0 0 1 2 2v5" />
+    <path d="M46 32h-5.5a3 3 0 0 0 0 6H46" />
+  </g>
+  <!-- New Year 2027 gold sparkle dot -->
+  <circle cx="49" cy="15" r="6" fill="url(#goldDot)" stroke="#0c4a6e" stroke-width="2.2" />
+</svg>
