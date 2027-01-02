@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Download,
+  ExternalLink,
   KeyRound,
   Mic,
   Smartphone,
@@ -11,6 +12,9 @@ import {
   X
 } from 'lucide-react';
 import { getApiBase } from '../lib/finance.js';
+
+const ICLOUD_SHORTCUT_URL = 'https://www.icloud.com/shortcuts/cf32f2b32c3b4561b5b35672abf58f79';
+const PROD_INGEST_URL = 'https://expense-tracker-workflow.vercel.app/api/ingest/expense';
 
 export default function DataModal({
   open,
@@ -27,7 +31,10 @@ export default function DataModal({
   const [tokenLoading, setTokenLoading] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
 
-  const ingestUrl = `${getApiBase() || 'https://your-app.vercel.app'}/api/ingest/expense`;
+  const ingestUrl =
+    getApiBase() && !getApiBase().includes('localhost') && !getApiBase().includes('127.0.0.1')
+      ? `${getApiBase()}/api/ingest/expense`
+      : PROD_INGEST_URL;
 
   useEffect(() => {
     if (!open || !useCloudApi) return;
@@ -216,11 +223,25 @@ export default function DataModal({
                 )}
               </div>
 
+              {/* 1-Click iCloud Shortcut Install */}
+              <a
+                href={ICLOUD_SHORTCUT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-50 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Add &ldquo;Log Expense&rdquo; Shortcut on iPhone</span>
+              </a>
+
               {/* Endpoint URL Copy */}
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Shortcut Endpoint (POST)
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    Endpoint URL (Same for Everyone)
+                  </p>
+                  <span className="text-[10px] text-slate-400">Replaces YOUR_DOMAIN</span>
+                </div>
                 <div className="flex items-center gap-2">
                   <code className="flex-1 text-[11px] font-mono bg-white/80 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-sky-200/70 dark:border-slate-700/70 truncate select-all">
                     {ingestUrl}
@@ -236,31 +257,42 @@ export default function DataModal({
                 </div>
               </div>
 
-              {/* Quick 4-step Apple Shortcut Recipe */}
-              <div className="rounded-xl bg-white/65 dark:bg-slate-900/50 border border-sky-200/60 dark:border-slate-700/60 p-3 space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+              {/* Clear Step-by-Step iPhone Setup */}
+              <div className="rounded-xl bg-white/70 dark:bg-slate-900/55 border border-sky-200/60 dark:border-slate-700/60 p-3.5 space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
                 <p className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                   <Mic className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
-                  Apple Shortcut Setup (4 blocks)
+                  Easy iPhone Setup (Takes 30 Seconds)
                 </p>
-                <ol className="list-decimal list-inside space-y-1 leading-relaxed">
+                <ol className="list-decimal list-inside space-y-1.5 leading-relaxed">
                   <li>
-                    <strong>Dictate Text</strong> (stop listening: After Pause)
+                    Click <strong>Generate Shortcut Token</strong> above and copy your private token (starts with <code>wf_</code>).
                   </li>
                   <li>
-                    <strong>Get Contents of URL</strong> → Method <code>POST</code>, Header{' '}
-                    <code>Authorization: Bearer &lt;token&gt;</code>, JSON Body:{' '}
-                    <code>{'{ "text": [Dictated Text], "source": "siri" }'}</code>
+                    Tap <strong>Add &ldquo;Log Expense&rdquo; Shortcut on iPhone</strong> above → tap <strong>Add Shortcut</strong>.
                   </li>
                   <li>
-                    <strong>Get Dictionary Value</strong> → key <code>message</code>
+                    Open the Shortcut in the <strong>Shortcuts</strong> app and update only these 2 values in <strong>Get contents of URL</strong>:
+                    <ul className="list-disc list-inside ml-4 mt-1 space-y-0.5 text-[10.5px] text-slate-500 dark:text-slate-400">
+                      <li>
+                        Replace <code>YOUR_DOMAIN</code> with the <strong>Endpoint URL</strong> above (same for everyone).
+                      </li>
+                      <li>
+                        Under <strong>Headers → Authorization</strong>, replace <code>YOUR_TOKEN</code> with your personal token (keep <code>Bearer </code> before it).
+                      </li>
+                    </ul>
                   </li>
                   <li>
-                    <strong>Speak Text</strong> (or Show Result)
+                    Tap <strong>▶</strong> once to test — say <em>&ldquo;Spent 450 on Swiggy&rdquo;</em> → tap <strong>Always Allow</strong> when iPhone asks permission.
                   </li>
                 </ol>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 pt-1">
-                  <strong>Action Button:</strong> iPhone Settings → Action Button → Shortcut → pick this Shortcut.
-                </p>
+                <div className="pt-1.5 border-t border-sky-100/80 dark:border-slate-800/80 space-y-1 text-[10.5px] text-slate-500 dark:text-slate-400">
+                  <p>
+                    <strong>Siri:</strong> Rename it to <em>Log Expense</em>, then say <em>&ldquo;Hey Siri, Log Expense&rdquo;</em> → answer <em>&ldquo;What did you spend?&rdquo;</em>
+                  </p>
+                  <p>
+                    <strong>Action Button:</strong> iPhone Settings → Action Button → Shortcut → pick <em>Log Expense</em> (press to type or dictate from anywhere).
+                  </p>
+                </div>
               </div>
             </>
           )}
