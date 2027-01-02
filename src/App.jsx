@@ -864,10 +864,8 @@ export default function App() {
             savingsRatePct={savingsRatePct}
             syncText={syncText}
             navStatus={navStatus}
-            snowEnabled={snowEnabled}
             privacyMode={privacyMode}
             darkMode={Boolean(data.darkMode)}
-            onToggleSnow={handleToggleSnow}
             onTogglePrivacy={handleTogglePrivacy}
             onToggleTheme={handleToggleTheme}
             onOpenSettings={() => setDataModalOpen(true)}
@@ -976,10 +974,8 @@ export default function App() {
         onClose={() => setMobileMenuOpen(false)}
         user={user}
         syncText={syncText}
-        snowEnabled={snowEnabled}
         privacyMode={privacyMode}
         darkMode={Boolean(data.darkMode)}
-        onToggleSnow={handleToggleSnow}
         onTogglePrivacy={handleTogglePrivacy}
         onToggleTheme={handleToggleTheme}
         onRefreshNav={handleRefreshNav}

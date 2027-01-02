@@ -14,7 +14,6 @@ import {
   Receipt,
   RefreshCw,
   Settings,
-  Snowflake,
   Sparkles,
   Sun,
   Wallet,
@@ -47,10 +46,8 @@ export function DesktopSidebar({
   savingsRatePct,
   syncText,
   navStatus,
-  snowEnabled,
   privacyMode,
   darkMode,
-  onToggleSnow,
   onTogglePrivacy,
   onToggleTheme,
   onOpenSettings,
@@ -197,7 +194,7 @@ export function DesktopSidebar({
               <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{syncText}</p>
             </div>
           </div>
-          <div className="grid grid-cols-5 gap-1 pt-2 border-t border-sky-100/90 dark:border-slate-800/80">
+          <div className="grid grid-cols-4 gap-1 pt-2 border-t border-sky-100/90 dark:border-slate-800/80">
             <button
               type="button"
               onClick={onTogglePrivacy}
@@ -209,18 +206,6 @@ export function DesktopSidebar({
               }`}
             >
               {privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            </button>
-            <button
-              type="button"
-              onClick={onToggleSnow}
-              title={snowEnabled ? 'Pause snowfall' : 'Enable snowfall'}
-              className={`flex items-center justify-center p-2 rounded-lg transition-colors ${
-                snowEnabled
-                  ? 'text-sky-600 dark:text-sky-300 bg-sky-100/80 dark:bg-sky-900/40 hover:bg-sky-200/70'
-                  : 'text-slate-400 dark:text-slate-500 hover:bg-sky-100/60 dark:hover:bg-slate-800'
-              }`}
-            >
-              <Snowflake className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
@@ -378,10 +363,8 @@ export function MobileMenuSheet({
   onClose,
   user,
   syncText,
-  snowEnabled,
   privacyMode,
   darkMode,
-  onToggleSnow,
   onTogglePrivacy,
   onToggleTheme,
   onRefreshNav,
@@ -430,7 +413,7 @@ export function MobileMenuSheet({
         </div>
 
         {/* Quick Toggles */}
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={onTogglePrivacy}
@@ -450,18 +433,6 @@ export function MobileMenuSheet({
           >
             {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             <span>{darkMode ? 'Light' : 'Dark'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onToggleSnow}
-            className={`flex flex-col items-center justify-center gap-1.5 py-3.5 px-2 rounded-2xl border text-xs font-semibold ${
-              snowEnabled
-                ? 'bg-sky-100/85 dark:bg-sky-950/60 border-sky-300/70 dark:border-sky-700/60 text-sky-700 dark:text-sky-200'
-                : 'bg-white/75 dark:bg-slate-800/70 border-sky-200/70 dark:border-slate-700/60 text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            <Snowflake className="w-5 h-5" />
-            <span>Snow {snowEnabled ? 'On' : 'Off'}</span>
           </button>
         </div>
 
