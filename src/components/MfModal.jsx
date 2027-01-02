@@ -9,8 +9,11 @@ import {
   summarizeEntries
 } from '../lib/finance.js';
 
+const CUSTOM_FUND_VALUE = '__custom__';
+
 export default function MfModal({ open, editing, preselectCode, holdings, liveNavCache, onClose, onSave, toast }) {
   const [schemeCode, setSchemeCode] = useState('');
+  const [customName, setCustomName] = useState('');
   const [platform, setPlatform] = useState('Zerodha Coin');
   const [currentNav, setCurrentNav] = useState('');
   const [mode, setMode] = useState('entries'); // 'entries' | 'manual'
@@ -31,7 +34,14 @@ export default function MfModal({ open, editing, preselectCode, holdings, liveNa
   useEffect(() => {
     if (!open) return;
     if (editing) {
-      setSchemeCode(editing.schemeCode || '');
+      const isBuiltIn = ALLOWED_FUNDS.some(f => f.schemeCode === editing.schemeCode);
+      if (isBuiltIn && !editing.isCustom) {
+        setSchemeCode(editing.schemeCode || '');
+        setCustomName('');
+      } else {
+        setSchemeCode(CUSTOM_FUND_VALUE);
+        setCustomName(editing.name || '');
+      }
       setPlatform(editing.platform || 'Zerodha Coin');
       setCurrentNav(editing.nav ? String(editing.nav) : '');
       setUnits(editing.units ? String(editing.units) : '');
@@ -52,6 +62,7 @@ export default function MfModal({ open, editing, preselectCode, holdings, liveNa
     } else {
       const code = preselectCode || '';
       setSchemeCode(code);
+      setCustomName('');
       setPlatform('Zerodha Coin');
       const existing = code ? holdings.find(h => h.type === 'mf' && h.schemeCode === code) : null;
       const cached = code ? liveNavCache[code] : null;
@@ -71,7 +82,13 @@ export default function MfModal({ open, editing, preselectCode, holdings, liveNa
 
   if (!open) return null;
 
-  const selectedFund = ALLOWED_FUNDS.find(f => f.schemeCode === schemeCode);
+  const isCustomSelected = schemeCode === CUSTOM_FUND_VALUE;
+  const selectedFund = isCustomSelected ? null : ALLOWED_FUNDS.find(f => f.schemeCode === schemeCode);
+  const displayFundName = isCustomSelected
+    ? customName.trim() || 'Other Mutual Fund'
+    : selectedFund
+      ? selectedFund.name
+      : 'Choose a fund above';
   const previewUnits = calcUnitsForPurchase(entryAmount, entryNav, entryDate, stampDuty);
   const numCurNav = Number(currentNav) || 0;
   const ledgerSummary = summarizeEntries(entries, numCurNav);
@@ -86,6 +103,9 @@ export default function MfModal({ open, editing, preselectCode, holdings, liveNa
 
   function handleFundChange(newCode) {
     setSchemeCode(newCode);
+    if (newCode === CUSTOM_FUND_VALUE) {
+      return;
+    }
     if (!currentNav && newCode) {
       const existing = holdings.find(h => h.type === 'mf' && h.schemeCode === newCode);
       if (existing?.nav) setCurrentNav(String(existing.nav));
@@ -118,7 +138,18 @@ export default function MfModal({ open, editing, preselectCode, holdings, liveNa
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!selectedFund) return toast('Please select one of your 5 mutual funds', 'err');
+    if (!isCustomSelected && !selectedFund) {
+      return toast('Please select a mutual fund from the list', 'err');
+    }
+    const resolvedName = isCustomSelected ? customName.trim() : selectedFund.name;
+    if (isCustomSelected && !resolvedName) {
+      return toast('Please enter the mutual fund name', 'err');
+    }
+    const resolvedCode = isCustomSelected
+      ? (editing && (editing.isCustom || !ALLOWED_FUNDS.some(f => f.schemeCode === editing.schemeCode))
+          ? editing.schemeCode
+          : 'custom-' + Date.now())
+      : selectedFund.schemeCode;
     const cleanPlatform = platform.trim() || 'Zerodha Coin';
 
     if (mode === 'entries') {
@@ -154,10 +185,11 @@ export default function MfModal({ open, editing, preselectCode, holdings, liveNa
           id: editing?.id || 'h-' + Date.now(),
           type: 'mf',
           calcMode: 'entries',
+          isCustom: isCustomSelected,
           includeStampDuty: stampDuty,
           entries: nextEntries,
-          schemeCode: selectedFund.schemeCode,
-          name: selectedFund.name,
+          schemeCode: resolvedCode,
+          name: resolvedName,
           platform: cleanPlatform,
           units: finalSummary.totalUnits,
           invested: finalSummary.totalInvested,
@@ -180,8 +212,9 @@ export default function MfModal({ open, editing, preselectCode, holdings, liveNa
           id: editing?.id || 'h-' + Date.now(),
           type: 'mf',
           calcMode: 'manual',
-          schemeCode: selectedFund.schemeCode,
-          name: selectedFund.name,
+          isCustom: isCustomSelected,
+          schemeCode: resolvedCode,
+          name: resolvedName,
           platform: cleanPlatform,
           units: manualUnits,
           invested: manualInvested,
@@ -227,12 +260,13 @@ export default function MfModal({ open, editing, preselectCode, holdings, liveNa
                 onChange={e => handleFundChange(e.target.value)}
                 className="w-full rounded-xl winter-input px-3.5 py-2.5 text-sm font-medium"
               >
-                <option value="">-- Choose one of your 5 funds --</option>
+                <option value="">-- Choose a mutual fund --</option>
                 {ALLOWED_FUNDS.map(f => (
                   <option key={f.schemeCode} value={f.schemeCode}>
                     {f.name}
                   </option>
                 ))}
+                <option value={CUSTOM_FUND_VALUE}>+ Other Mutual Fund (Enter Name)</option>
               </select>
             </div>
             <div className="sm:col-span-4">
@@ -250,15 +284,34 @@ export default function MfModal({ open, editing, preselectCode, holdings, liveNa
             </div>
           </div>
 
+          {isCustomSelected && (
+            <div>
+              <label htmlFor="mfCustomName" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Mutual Fund Name *
+              </label>
+              <input
+                id="mfCustomName"
+                type="text"
+                required
+                value={customName}
+                onChange={e => setCustomName(e.target.value)}
+                placeholder="e.g., Parag Parikh Flexi Cap Fund Direct Growth"
+                className="w-full rounded-xl winter-input px-3.5 py-2.5 text-sm font-medium"
+              />
+            </div>
+          )}
+
           <div className="rounded-2xl bg-sky-50/85 dark:bg-sky-950/45 border border-sky-200/80 dark:border-sky-800/60 p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-sky-950 dark:text-sky-100 truncate">
-                {selectedFund ? selectedFund.name : 'Choose a fund above'}
+                {displayFundName}
               </p>
               <p className="text-[11px] text-sky-700/80 dark:text-sky-300/80 mt-0.5">
-                {selectedFund
-                  ? 'Enter your exact buy NAV below • Current NAV is editable'
-                  : 'Optional: enter current NAV to see value today'}
+                {isCustomSelected
+                  ? 'Custom mutual fund • Enter your exact buy & current NAV'
+                  : selectedFund
+                    ? 'Enter your exact buy NAV below • Current NAV is editable'
+                    : 'Optional: enter current NAV to see value today'}
               </p>
             </div>
             <div className="text-right shrink-0">
