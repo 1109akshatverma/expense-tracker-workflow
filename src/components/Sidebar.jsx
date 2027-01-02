@@ -153,7 +153,7 @@ export function DesktopSidebar({
               <span>Automate Expenses</span>
             </span>
             <span className="ny-badge text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-              SIRI
+              AUTO
             </span>
           </button>
         </div>

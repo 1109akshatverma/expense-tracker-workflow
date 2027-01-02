@@ -153,7 +153,7 @@ export default function ExpensesTab({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-sky-800 dark:text-sky-200 bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 hover:bg-sky-200/70 dark:hover:bg-sky-900/70 transition-colors"
               >
                 <Mic className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
-                <span>Automate with Siri</span>
+                <span>Automate</span>
               </button>
               <span className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-500">
                 <PlusCircle className="w-4 h-4" />

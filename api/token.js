@@ -18,23 +18,37 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const meta = await dbGetJson(userTokenKey);
+      const tgMeta = await dbGetJson(`wf:user-tg:${username}`);
+      const telegram = {
+        configured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+        botUsername: String(process.env.TELEGRAM_BOT_USERNAME || '').replace(/^@/, ''),
+        linked: Boolean(tgMeta && tgMeta.chatId),
+        linkedName: tgMeta?.firstName || '',
+        connectedAt: tgMeta?.connectedAt || null
+      };
       if (!meta || !meta.hash) {
-        return res.status(200).json({ hasToken: false });
+        return res.status(200).json({ hasToken: false, telegram });
       }
       return res.status(200).json({
         hasToken: true,
         hint: meta.hint || 'wf_••••',
         createdAt: meta.createdAt || null,
-        lastUsedAt: meta.lastUsedAt || null
+        lastUsedAt: meta.lastUsedAt || null,
+        telegram
       });
     }
 
     if (req.method === 'POST') {
-      // Revoke old token if regenerating
+      // Revoke old token (and stale Telegram chat link) if regenerating
       const oldMeta = await dbGetJson(userTokenKey);
       if (oldMeta && oldMeta.hash) {
         await dbDelete(`wf:token:${oldMeta.hash}`);
       }
+      const oldTg = await dbGetJson(`wf:user-tg:${username}`);
+      if (oldTg && oldTg.chatId) {
+        await dbDelete(`wf:tg:${oldTg.chatId}`);
+      }
+      await dbDelete(`wf:user-tg:${username}`);
 
       const rawToken = generateApiToken();
       const hash = hashApiToken(rawToken);
@@ -57,6 +71,11 @@ export default async function handler(req, res) {
       if (oldMeta && oldMeta.hash) {
         await dbDelete(`wf:token:${oldMeta.hash}`);
       }
+      const oldTg = await dbGetJson(`wf:user-tg:${username}`);
+      if (oldTg && oldTg.chatId) {
+        await dbDelete(`wf:tg:${oldTg.chatId}`);
+      }
+      await dbDelete(`wf:user-tg:${username}`);
       await dbDelete(userTokenKey);
       return res.status(200).json({ ok: true, hasToken: false });
     }

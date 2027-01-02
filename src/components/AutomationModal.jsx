@@ -5,6 +5,7 @@ import {
   ExternalLink,
   KeyRound,
   Mic,
+  Send,
   Smartphone,
   Sparkles,
   X
@@ -21,15 +22,20 @@ const EXAMPLE_PHRASES = [
 ];
 
 export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
+  const [platform, setPlatform] = useState('ios'); // 'ios' | 'telegram'
   const [tokenMeta, setTokenMeta] = useState(null);
   const [freshToken, setFreshToken] = useState('');
   const [tokenLoading, setTokenLoading] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
 
-  const ingestUrl =
+  const originBase =
     getApiBase() && !getApiBase().includes('localhost') && !getApiBase().includes('127.0.0.1')
-      ? `${getApiBase()}/api/ingest/expense`
-      : PROD_INGEST_URL;
+      ? getApiBase()
+      : 'https://expense-tracker-workflow.vercel.app';
+  const ingestUrl = `${originBase}/api/ingest/expense` || PROD_INGEST_URL;
+  const telegramInfo = tokenMeta?.telegram || { configured: false, botUsername: '', linked: false, linkedName: '' };
+  const tgBotUrl = telegramInfo.botUsername ? `https://t.me/${telegramInfo.botUsername}` : '';
+  const connectCmd = freshToken ? `/connect ${freshToken}` : '/connect <your-token>';
 
   useEffect(() => {
     if (!open || !useCloudApi) return;
@@ -73,13 +79,20 @@ export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
         return;
       }
       setFreshToken(json.token);
-      setTokenMeta({
+      setTokenMeta(prev => ({
+        ...(prev || {}),
         hasToken: true,
         hint: json.hint,
         createdAt: json.createdAt,
-        lastUsedAt: null
-      });
-      toast?.('Shortcut token generated — copy it now');
+        lastUsedAt: null,
+        telegram: {
+          ...(prev?.telegram || { configured: false, botUsername: '' }),
+          linked: false,
+          linkedName: '',
+          connectedAt: null
+        }
+      }));
+      toast?.('Token generated — copy it now');
     } catch {
       toast?.('Network error generating token', 'err');
     } finally {
@@ -93,8 +106,17 @@ export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
       const res = await fetch(getApiBase() + '/api/token', { method: 'DELETE' });
       if (res.ok) {
         setFreshToken('');
-        setTokenMeta({ hasToken: false });
-        toast?.('Shortcut token revoked', 'info');
+        setTokenMeta(prev => ({
+          ...(prev || {}),
+          hasToken: false,
+          telegram: {
+            ...(prev?.telegram || { configured: false, botUsername: '' }),
+            linked: false,
+            linkedName: '',
+            connectedAt: null
+          }
+        }));
+        toast?.('Token revoked & Telegram unlinked', 'info');
       }
     } catch {
       toast?.('Could not revoke token', 'err');
@@ -112,7 +134,7 @@ export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="relative w-11 h-11 rounded-2xl brand-mark text-white flex items-center justify-center shrink-0">
-              <Mic className="w-5 h-5" />
+              {platform === 'telegram' ? <Send className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
               <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-300 ring-2 ring-white dark:ring-slate-900" />
             </div>
             <div>
@@ -122,11 +144,11 @@ export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
                 </h3>
                 <span className="ny-badge text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                   <Sparkles className="w-2.5 h-2.5" />
-                  Siri &amp; Action Button
+                  iOS &amp; Android
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Log expenses in 2 seconds without opening WealthFlow. Everything lands in Pending Review first.
+                Log expenses in 2 seconds from Siri or Telegram. Everything lands in Pending Review first.
               </p>
             </div>
           </div>
@@ -140,40 +162,46 @@ export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
           </button>
         </div>
 
-        {/* 4-Step Visual Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-          {[
-            { num: '1', label: 'Generate Token' },
-            { num: '2', label: 'Add Shortcut' },
-            { num: '3', label: 'Paste URL & Token' },
-            { num: '4', label: 'Speak or Press' }
-          ].map(step => (
-            <div
-              key={step.num}
-              className="rounded-xl bg-sky-50/80 dark:bg-slate-800/70 border border-sky-200/70 dark:border-slate-700/60 px-2.5 py-2 flex items-center gap-2"
-            >
-              <span className="w-5 h-5 rounded-full brand-mark text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                {step.num}
-              </span>
-              <span className="font-semibold text-slate-700 dark:text-slate-200 leading-tight">
-                {step.label}
-              </span>
-            </div>
-          ))}
+        {/* Platform Switch */}
+        <div className="grid grid-cols-2 gap-1.5 p-1 bg-sky-100/75 dark:bg-slate-800/80 rounded-xl border border-sky-200/60 dark:border-slate-700/60">
+          <button
+            type="button"
+            onClick={() => setPlatform('ios')}
+            className={`py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              platform === 'ios'
+                ? 'bg-white dark:bg-slate-900 text-sky-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
+            <Mic className="w-3.5 h-3.5" />
+            iPhone (Siri &amp; Action)
+          </button>
+          <button
+            type="button"
+            onClick={() => setPlatform('telegram')}
+            className={`py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              platform === 'telegram'
+                ? 'bg-white dark:bg-slate-900 text-sky-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
+            <Send className="w-3.5 h-3.5" />
+            Android / All (Telegram)
+          </button>
         </div>
 
         {!useCloudApi ? (
           <div className="rounded-2xl bg-amber-50/90 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 p-4 text-xs text-amber-800 dark:text-amber-200">
-            Deploy to Vercel (with Upstash Redis connected) to generate your private Siri Shortcut token.
+            Deploy to Vercel (with Upstash Redis connected) to generate your private automation token.
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Step 1: Personal Token */}
+            {/* Shared Step 1: Personal Token */}
             <div className="rounded-2xl bg-white/75 dark:bg-slate-900/60 border border-sky-200/80 dark:border-slate-700/70 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
-                  Step 1: Your Private Shortcut Token
+                  Step 1: Your Private Token (Works for Both)
                 </p>
                 {tokenMeta?.lastUsedAt && (
                   <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full">
@@ -215,7 +243,7 @@ export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
               {freshToken && (
                 <div className="rounded-xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 p-3 space-y-1.5">
                   <p className="text-[11px] font-bold text-emerald-800 dark:text-emerald-200">
-                    Copy this token now (shown only once — replaces YOUR_TOKEN):
+                    Copy this token now (shown only once):
                   </p>
                   <div className="flex items-center gap-2">
                     <code className="flex-1 text-[11px] font-mono bg-white/90 dark:bg-slate-950/80 px-2.5 py-1.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/50 truncate select-all">
@@ -234,94 +262,185 @@ export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
               )}
             </div>
 
-            {/* Step 2 & 3: Install Shortcut + Copy Shared URL */}
-            <div className="rounded-2xl bg-white/75 dark:bg-slate-900/60 border border-sky-200/80 dark:border-slate-700/70 p-4 space-y-3">
-              <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
-                Step 2 &amp; 3: Install Shortcut &amp; Update 2 Values
-              </p>
+            {platform === 'ios' ? (
+              <>
+                {/* iOS Step 2 & 3 */}
+                <div className="rounded-2xl bg-white/75 dark:bg-slate-900/60 border border-sky-200/80 dark:border-slate-700/70 p-4 space-y-3">
+                  <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
+                    Step 2: Install Shortcut &amp; Update 2 Values
+                  </p>
 
-              <a
-                href={ICLOUD_SHORTCUT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-50 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>Add &ldquo;Log Expense&rdquo; Shortcut on iPhone</span>
-              </a>
-
-              <div className="space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    Endpoint URL (Same for Everyone)
-                  </span>
-                  <span className="text-[10px] text-slate-400">Replaces YOUR_DOMAIN</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 text-[11px] font-mono bg-sky-50/80 dark:bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-sky-200/70 dark:border-slate-700/70 truncate select-all">
-                    {ingestUrl}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => copyText(ingestUrl, 'url')}
-                    className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-sky-200/80 dark:border-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0"
+                  <a
+                    href={ICLOUD_SHORTCUT_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-50 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2"
                   >
-                    {copiedKey === 'url' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                    Copy
-                  </button>
-                </div>
-              </div>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Add &ldquo;Log Expense&rdquo; Shortcut on iPhone</span>
+                  </a>
 
-              <ol className="list-decimal list-inside space-y-1 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
-                <li>
-                  Open the Shortcut in the iPhone <strong>Shortcuts</strong> app.
-                </li>
-                <li>
-                  In <strong>Get contents of URL</strong>, replace <code>YOUR_DOMAIN</code> with the <strong>Endpoint URL</strong> above.
-                </li>
-                <li>
-                  Under <strong>Headers → Authorization</strong>, replace <code>YOUR_TOKEN</code> with your token (keep <code>Bearer </code> before it).
-                </li>
-                <li>
-                  Tap <strong>▶</strong> once to test → tap <strong>Always Allow</strong> when iPhone asks permission.
-                </li>
-              </ol>
-            </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                        Endpoint URL (Same for Everyone)
+                      </span>
+                      <span className="text-[10px] text-slate-400">Replaces YOUR_DOMAIN</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <code className="flex-1 text-[11px] font-mono bg-sky-50/80 dark:bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-sky-200/70 dark:border-slate-700/70 truncate select-all">
+                        {ingestUrl}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => copyText(ingestUrl, 'url')}
+                        className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-sky-200/80 dark:border-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0"
+                      >
+                        {copiedKey === 'url' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                        Copy
+                      </button>
+                    </div>
+                  </div>
 
-            {/* Step 4: How to Use Daily */}
-            <div className="rounded-2xl bg-sky-50/75 dark:bg-sky-950/35 border border-sky-200/70 dark:border-sky-800/60 p-4 space-y-2.5 text-[11px] text-slate-600 dark:text-slate-300">
-              <p className="text-xs font-bold text-slate-900 dark:text-white">
-                Step 4: Use It Every Day
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div className="rounded-xl bg-white/75 dark:bg-slate-900/55 border border-sky-200/60 dark:border-slate-700/60 p-2.5">
-                  <p className="font-bold text-slate-800 dark:text-slate-100">With Siri</p>
-                  <p className="mt-0.5 text-[10.5px]">
-                    Rename Shortcut to <em>Log Expense</em>, then say <em>&ldquo;Hey Siri, Log Expense&rdquo;</em> → answer <em>&ldquo;What did you spend?&rdquo;</em>
-                  </p>
+                  <ol className="list-decimal list-inside space-y-1 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
+                    <li>Open the Shortcut in the iPhone <strong>Shortcuts</strong> app.</li>
+                    <li>
+                      In <strong>Get contents of URL</strong>, replace <code>YOUR_DOMAIN</code> with the <strong>Endpoint URL</strong> above.
+                    </li>
+                    <li>
+                      Under <strong>Headers → Authorization</strong>, replace <code>YOUR_TOKEN</code> with your token (keep <code>Bearer </code> before it).
+                    </li>
+                    <li>Tap <strong>▶</strong> once to test → tap <strong>Always Allow</strong> when asked.</li>
+                  </ol>
                 </div>
-                <div className="rounded-xl bg-white/75 dark:bg-slate-900/55 border border-sky-200/60 dark:border-slate-700/60 p-2.5">
-                  <p className="font-bold text-slate-800 dark:text-slate-100">With Action Button</p>
-                  <p className="mt-0.5 text-[10.5px]">
-                    iPhone <strong>Settings → Action Button → Shortcut</strong> → pick <em>Log Expense</em> to type or dictate from anywhere.
-                  </p>
+
+                <div className="rounded-2xl bg-sky-50/75 dark:bg-sky-950/35 border border-sky-200/70 dark:border-sky-800/60 p-4 space-y-2.5 text-[11px] text-slate-600 dark:text-slate-300">
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">Step 3: Use It Every Day</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="rounded-xl bg-white/75 dark:bg-slate-900/55 border border-sky-200/60 dark:border-slate-700/60 p-2.5">
+                      <p className="font-bold text-slate-800 dark:text-slate-100">With Siri</p>
+                      <p className="mt-0.5 text-[10.5px]">
+                        Rename Shortcut to <em>Log Expense</em>, then say <em>&ldquo;Hey Siri, Log Expense&rdquo;</em> → answer <em>&ldquo;What did you spend?&rdquo;</em>
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-white/75 dark:bg-slate-900/55 border border-sky-200/60 dark:border-slate-700/60 p-2.5">
+                      <p className="font-bold text-slate-800 dark:text-slate-100">With Action Button</p>
+                      <p className="mt-0.5 text-[10.5px]">
+                        iPhone <strong>Settings → Action Button → Shortcut</strong> → pick <em>Log Expense</em> to type or dictate from anywhere.
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="pt-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">
-                  Examples you can say or type
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {EXAMPLE_PHRASES.map(phrase => (
+              </>
+            ) : (
+              <>
+                {/* Telegram Bot Setup */}
+                <div className="rounded-2xl bg-white/75 dark:bg-slate-900/60 border border-sky-200/80 dark:border-slate-700/70 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <Send className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
+                      Step 2: Link Your Telegram Chat
+                    </p>
                     <span
-                      key={phrase}
-                      className="text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-white/85 dark:bg-slate-900/70 border border-sky-200/70 dark:border-slate-700/70 text-slate-700 dark:text-slate-200"
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        telegramInfo.linked
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                      }`}
                     >
-                      &ldquo;{phrase}&rdquo;
+                      {telegramInfo.linked
+                        ? `Linked${telegramInfo.linkedName ? ` • ${telegramInfo.linkedName}` : ''}`
+                        : 'Not linked yet'}
                     </span>
-                  ))}
+                  </div>
+
+                  {!telegramInfo.configured && (
+                    <div className="rounded-xl bg-amber-50/90 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 p-2.5 text-[11px] text-amber-800 dark:text-amber-200">
+                      Admin setup pending: add <code>TELEGRAM_BOT_TOKEN</code> (and optionally <code>TELEGRAM_BOT_USERNAME</code> &amp; <code>TELEGRAM_WEBHOOK_SECRET</code>) in Vercel Environment Variables, then register the webhook.
+                    </div>
+                  )}
+
+                  {tgBotUrl && (
+                    <a
+                      href={freshToken ? `${tgBotUrl}?start=${encodeURIComponent(freshToken)}` : tgBotUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>
+                        {freshToken
+                          ? `Open & Auto-Connect @${telegramInfo.botUsername}`
+                          : `Open @${telegramInfo.botUsername} on Telegram`}
+                      </span>
+                    </a>
+                  )}
+
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                      Send This Message Once in Telegram
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <code className="flex-1 text-[11px] font-mono bg-sky-50/80 dark:bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-sky-200/70 dark:border-slate-700/70 truncate select-all">
+                        {connectCmd}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => copyText(connectCmd, 'tgcmd')}
+                        className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-sky-200/80 dark:border-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0"
+                      >
+                        {copiedKey === 'tgcmd' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                        Copy
+                      </button>
+                    </div>
+                  </div>
+
+                  <ol className="list-decimal list-inside space-y-1 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
+                    <li>Open the WealthFlow bot in Telegram (works on Android, iPhone &amp; Desktop).</li>
+                    <li>Paste and send the <code>/connect ...</code> command above once.</li>
+                    <li>Message any expense anytime — tip: tap your keyboard mic to speak!</li>
+                  </ol>
                 </div>
+
+                <div className="rounded-2xl bg-sky-50/75 dark:bg-sky-950/35 border border-sky-200/70 dark:border-sky-800/60 p-4 space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">Helpful Bot Commands</p>
+                  <div className="grid grid-cols-2 gap-2 text-[10.5px]">
+                    <div className="rounded-xl bg-white/75 dark:bg-slate-900/55 border border-sky-200/60 dark:border-slate-700/60 p-2">
+                      <code className="font-bold text-sky-700 dark:text-sky-300">/pending</code>
+                      <p className="text-slate-500 dark:text-slate-400 mt-0.5">View unapproved items</p>
+                    </div>
+                    <div className="rounded-xl bg-white/75 dark:bg-slate-900/55 border border-sky-200/60 dark:border-slate-700/60 p-2">
+                      <code className="font-bold text-sky-700 dark:text-sky-300">/status</code>
+                      <p className="text-slate-500 dark:text-slate-400 mt-0.5">Check linked account</p>
+                    </div>
+                    <div className="rounded-xl bg-white/75 dark:bg-slate-900/55 border border-sky-200/60 dark:border-slate-700/60 p-2">
+                      <code className="font-bold text-sky-700 dark:text-sky-300">/help</code>
+                      <p className="text-slate-500 dark:text-slate-400 mt-0.5">Show quick examples</p>
+                    </div>
+                    <div className="rounded-xl bg-white/75 dark:bg-slate-900/55 border border-sky-200/60 dark:border-slate-700/60 p-2">
+                      <code className="font-bold text-rose-600 dark:text-rose-400">/disconnect</code>
+                      <p className="text-slate-500 dark:text-slate-400 mt-0.5">Unlink this chat</p>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Shared Examples */}
+            <div className="pt-0.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">
+                Examples you can say or message
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {EXAMPLE_PHRASES.map(phrase => (
+                  <span
+                    key={phrase}
+                    className="text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-white/85 dark:bg-slate-900/70 border border-sky-200/70 dark:border-slate-700/70 text-slate-700 dark:text-slate-200"
+                  >
+                    &ldquo;{phrase}&rdquo;
+                  </span>
+                ))}
               </div>
             </div>
           </div>

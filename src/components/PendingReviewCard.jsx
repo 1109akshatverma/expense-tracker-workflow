@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CheckCheck, Mic, RefreshCw, Trash2, X } from 'lucide-react';
+import { Check, CheckCheck, Mic, RefreshCw, Send, Trash2, X } from 'lucide-react';
 import { EXPENSE_CATEGORIES, fmtINR } from '../lib/finance.js';
 
 function PendingRow({ item, onApprove, onDiscard }) {
@@ -29,7 +29,7 @@ function PendingRow({ item, onApprove, onDiscard }) {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="ny-badge inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
-              <Mic className="w-2.5 h-2.5" />
+              {item.source === 'telegram' ? <Send className="w-2.5 h-2.5" /> : <Mic className="w-2.5 h-2.5" />}
               {item.source || 'siri'}
             </span>
             <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-sky-100/80 dark:bg-sky-950/70 text-sky-800 dark:text-sky-200">
