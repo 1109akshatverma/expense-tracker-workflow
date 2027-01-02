@@ -1,5 +1,5 @@
 import { Landmark, Pencil, PieChart, Plus, RefreshCw, Repeat, Sparkles, Trash2 } from 'lucide-react';
-import { ALLOWED_FUNDS, fmtINR, fmtNav, getHoldingValuation } from '../lib/finance.js';
+import { fmtINR, fmtNav, getHoldingValuation } from '../lib/finance.js';
 
 function AssetMixCard({ holdings, totalCur, mfCur, depCur, otherCur }) {
   if (totalCur <= 0) {
@@ -78,13 +78,11 @@ export default function PortfolioTab({
   holdings,
   holdingFilter,
   setHoldingFilter,
-  liveNavCache,
   navBadge,
   onRefreshNav,
   onAddMf,
   onAddFd,
   onAddOther,
-  onQuickFund,
   onEditHolding,
   onDeleteHolding
 }) {
@@ -241,62 +239,6 @@ export default function PortfolioTab({
         </div>
       </div>
 
-      {/* 5 Coin Funds Strip */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Your 5 Coin Funds</h2>
-            <span className="ny-badge text-[10px] font-bold px-2 py-0.5 rounded-full">Direct Growth</span>
-          </div>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">
-            Tap any fund card to record a SIP or update its NAV
-          </span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
-          {ALLOWED_FUNDS.map(f => {
-            const cached = liveNavCache[f.schemeCode];
-            const held = holdings.find(h => h.type === 'mf' && h.schemeCode === f.schemeCode);
-            const navVal = cached ? cached.nav : held?.nav || f.fallbackNav;
-            const navDate = (cached && cached.date) || (held && held.navDate) || f.fallbackDate || 'Saved';
-            const shortName = f.name.replace(/\s+Fund$/i, '');
-            return (
-              <button
-                key={f.schemeCode}
-                type="button"
-                onClick={() => onQuickFund(f.schemeCode)}
-                className="text-left frost-card holding-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 w-full group"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug line-clamp-2">
-                    {shortName}
-                  </p>
-                  {held ? (
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 shrink-0">
-                      Held
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-300 opacity-80 group-hover:opacity-100 shrink-0">
-                      + Add
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-end justify-between gap-2 pt-1 border-t border-sky-100/80 dark:border-slate-800/80">
-                  <div>
-                    <p className="tabular text-sm font-extrabold text-slate-900 dark:text-white leading-none">
-                      {fmtNav(navVal)}
-                    </p>
-                    <p className="text-[10px] text-slate-400 mt-1">{navDate}</p>
-                  </div>
-                  <span className="w-6 h-6 rounded-lg bg-sky-100/80 dark:bg-slate-800/80 flex items-center justify-center text-sky-600 dark:text-sky-300 group-hover:bg-sky-600 group-hover:text-white transition-colors shrink-0">
-                    {held ? <Pencil className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Holdings Filter & Grid */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -340,7 +282,7 @@ export default function PortfolioTab({
                   {holdingFilter === 'all' ? 'Ready to build your 2027 portfolio' : 'No holdings in this category yet'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
-                  Tap any of the 5 Coin fund cards above, or add a Fixed Deposit / Recurring Deposit to watch everything update automatically.
+                  Add a mutual fund (built-in or custom) or a Fixed / Recurring Deposit to watch everything update clearly here.
                 </p>
               </div>
               <div className="flex items-center justify-center gap-2 pt-1 flex-wrap">

@@ -687,13 +687,11 @@ export default function App() {
                   holdings={data.holdings}
                   holdingFilter={holdingFilter}
                   setHoldingFilter={setHoldingFilter}
-                  liveNavCache={liveNavCache}
                   navBadge={navBadge}
                   onRefreshNav={handleRefreshNav}
                   onAddMf={() => setMfModal({ open: true, editing: null, preselectCode: '' })}
                   onAddFd={() => setFdModal({ open: true, editing: null })}
                   onAddOther={() => setOtherModal({ open: true, editing: null })}
-                  onQuickFund={handleQuickFund}
                   onEditHolding={handleEditHolding}
                   onDeleteHolding={handleDeleteHolding}
                 />
