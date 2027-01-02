@@ -638,10 +638,6 @@
                   <p id="expMonthTotal" class="tabular text-3xl sm:text-4xl font-extrabold mt-1">₹0</p>
                 </div>
                 <select id="expMonthSelect" aria-label="Select month" class="winter-input rounded-xl px-3 py-2 text-xs sm:text-sm font-medium">
-                  <option value="2027-01">January 2027</option>
-                  <option value="2026-12">December 2026</option>
-                  <option value="2026-11">November 2026</option>
-                  <option value="2026-10">October 2026</option>
                   <option value="all">All Months</option>
                 </select>
               </div>
@@ -1183,7 +1179,12 @@
       let state = emptyData();
       let activeTab = 'portfolio';
       let holdingFilter = 'all';
-      let selectedMonth = '2026-12';
+      function getCurrentMonthKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      let selectedMonth = getCurrentMonthKey();
       let promptHandler = null;
       let saveTimer = null;
       const liveNavCache = {};
@@ -2351,12 +2352,49 @@
         lucide.createIcons();
       }
 
+      function formatMonthLabel(ym) {
+        const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+        if (!m) return ym;
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+        return d.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+      }
+
+      function populateMonthSelect() {
+        const sel = document.getElementById('expMonthSelect');
+        if (!sel) return;
+        const months = new Set();
+        const now = new Date();
+        // Always include current month and the past 5 months
+        for (let i = 0; i < 6; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          months.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+        }
+        // Include every month present in saved expenses & incomes
+        (state.expenses || []).forEach(e => {
+          if (e && typeof e.date === 'string' && /^\d{4}-\d{2}/.test(e.date)) {
+            months.add(e.date.slice(0, 7));
+          }
+        });
+        (state.incomes || []).forEach(inc => {
+          if (inc && typeof inc.date === 'string' && /^\d{4}-\d{2}/.test(inc.date)) {
+            months.add(inc.date.slice(0, 7));
+          }
+        });
+        if (selectedMonth && selectedMonth !== 'all') months.add(selectedMonth);
+
+        const sorted = Array.from(months).sort((a, b) => b.localeCompare(a));
+        sel.innerHTML = sorted.map(ym => `<option value="${ym}">${esc(formatMonthLabel(ym))}</option>`).join('') +
+          `<option value="all">All Months</option>`;
+        sel.value = selectedMonth;
+      }
+
       function filterMonth(items) {
         if (selectedMonth === 'all') return items;
         return items.filter(x => (x.date || '').startsWith(selectedMonth));
       }
 
       function renderExpenses() {
+        populateMonthSelect();
         const mExp = filterMonth(state.expenses);
         const total = mExp.reduce((s, e) => s + Number(e.amount || 0), 0);
         const budget = Number(state.monthlyBudget) || 1;
@@ -2409,7 +2447,20 @@
 
         const el = document.getElementById('expensesList');
         if (visible.length === 0) {
-          el.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">No expenses recorded yet. Use the form above to add one.</p>`;
+          const totalAll = (state.expenses || []).length;
+          if (totalAll > 0 && selectedMonth !== 'all' && mExp.length === 0) {
+            el.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">No expenses in ${esc(formatMonthLabel(selectedMonth))}. You have ${totalAll} expense${totalAll === 1 ? '' : 's'} in other months — pick a month above or select <button type="button" id="showAllMonthsBtn" class="underline font-semibold text-sky-600 dark:text-sky-300">All Months</button>.</p>`;
+            const btn = document.getElementById('showAllMonthsBtn');
+            if (btn) btn.addEventListener('click', () => {
+              selectedMonth = 'all';
+              renderExpenses();
+              renderSavings();
+            });
+          } else if (mExp.length > 0 && catFilter !== 'all') {
+            el.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">No expenses in "${esc(catFilter)}" for this period.</p>`;
+          } else {
+            el.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">No expenses recorded yet. Use the form above to add one.</p>`;
+          }
           return;
         }
         el.innerHTML = visible.map(e => `
@@ -2896,8 +2947,9 @@
         }
       });
 
-      document.getElementById('expDate').value = '2026-12-31';
-      document.getElementById('incDate').value = '2026-12-01';
+      document.getElementById('expDate').value = getTodayIsoLocal();
+      document.getElementById('incDate').value = getTodayIsoLocal();
+      populateMonthSelect();
 
       document.getElementById('expMonthSelect').addEventListener('change', (e) => {
         selectedMonth = e.target.value;
@@ -2926,13 +2978,30 @@
 
       document.getElementById('inlineExpenseForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const title = document.getElementById('expTitle').value.trim();
+        const amount = Number(document.getElementById('expAmount').value) || 0;
+        const category = document.getElementById('expCategory').value;
+        const date = document.getElementById('expDate').value || getTodayIsoLocal();
+        if (!title || amount <= 0) return toast('Enter a description and valid amount', 'err');
+
         state.expenses.unshift({
           id: 'e-' + Date.now(),
-          title: document.getElementById('expTitle').value.trim(),
-          amount: Number(document.getElementById('expAmount').value) || 0,
-          category: document.getElementById('expCategory').value,
-          date: document.getElementById('expDate').value
+          title,
+          amount,
+          category,
+          date
         });
+
+        // Always keep the newly added expense visible
+        const entryMonth = date.slice(0, 7);
+        if (selectedMonth !== 'all' && /^\d{4}-\d{2}$/.test(entryMonth)) {
+          selectedMonth = entryMonth;
+        }
+        const catFilterEl = document.getElementById('expFilterCat');
+        if (catFilterEl && catFilterEl.value !== 'all' && catFilterEl.value !== category) {
+          catFilterEl.value = 'all';
+        }
+
         document.getElementById('expTitle').value = '';
         document.getElementById('expAmount').value = '';
         saveState();
@@ -2953,15 +3022,27 @@
 
       document.getElementById('inlineIncomeForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const source = document.getElementById('incSource').value.trim();
+        const amount = Number(document.getElementById('incAmount').value) || 0;
+        const date = document.getElementById('incDate').value || getTodayIsoLocal();
+        if (!source || amount <= 0) return toast('Enter an income source and valid amount', 'err');
+
         state.incomes.unshift({
           id: 'i-' + Date.now(),
-          source: document.getElementById('incSource').value.trim(),
-          amount: Number(document.getElementById('incAmount').value) || 0,
-          date: document.getElementById('incDate').value
+          source,
+          amount,
+          date
         });
+
+        const entryMonth = date.slice(0, 7);
+        if (selectedMonth !== 'all' && /^\d{4}-\d{2}$/.test(entryMonth)) {
+          selectedMonth = entryMonth;
+        }
+
         document.getElementById('incSource').value = '';
         document.getElementById('incAmount').value = '';
         saveState();
+        renderExpenses();
         renderSavings();
         toast('Income added');
       });
