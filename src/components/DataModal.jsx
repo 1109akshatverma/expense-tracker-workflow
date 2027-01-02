@@ -1,4 +1,4 @@
-import { ChevronRight, Download, Mic, Trash2, Upload, X } from 'lucide-react';
+import { ChevronRight, Download, FileSpreadsheet, Mic, Trash2, Upload, X } from 'lucide-react';
 
 export default function DataModal({
   open,
@@ -6,6 +6,7 @@ export default function DataModal({
   useCloudApi,
   onClose,
   onOpenAutomation,
+  onOpenReport,
   onExport,
   onImport,
   onClearAll
@@ -58,6 +59,25 @@ export default function DataModal({
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-sky-600 dark:text-sky-300 shrink-0" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenReport}
+          className="w-full p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/75 dark:border-emerald-800/50 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/40 transition-colors flex items-center justify-between gap-3 text-left"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="p-2 rounded-xl bg-emerald-600 text-white shrink-0">
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-slate-900 dark:text-white">Monthly Report &amp; CSV Exports</p>
+              <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
+                Printable PDF snapshot &amp; Excel-ready CSVs
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0" />
         </button>
 
         <div className="space-y-2 pt-1 border-t border-sky-200/60 dark:border-slate-800/80">

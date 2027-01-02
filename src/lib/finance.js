@@ -2,6 +2,7 @@ export const MFAPI_BASE = 'https://api.mfapi.in';
 export const LOCAL_USERS_KEY = 'wf_local_users_v1';
 export const LOCAL_SESSION_KEY = 'wf_local_session_v1';
 export const SNOW_PREF_KEY = 'wf_snow_enabled_v1';
+export const PRIVACY_PREF_KEY = 'wf_privacy_mode_v1';
 
 // ONLY your 5 Zerodha Coin Mutual Funds (Verified AMFI Direct Plan - Growth scheme codes)
 export const ALLOWED_FUNDS = [
@@ -24,7 +25,15 @@ export const EXPENSE_CATEGORIES = [
 ];
 
 export function emptyData() {
-  return { darkMode: false, monthlyBudget: 40000, holdings: [], expenses: [], incomes: [] };
+  return {
+    darkMode: false,
+    monthlyBudget: 40000,
+    holdings: [],
+    expenses: [],
+    incomes: [],
+    recurringItems: [],
+    netWorthHistory: []
+  };
 }
 
 export function getApiBase() {

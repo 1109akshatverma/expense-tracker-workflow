@@ -2,11 +2,13 @@ import { useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  FileSpreadsheet,
   Layers,
   PiggyBank,
   Trash2,
   WalletCards
 } from 'lucide-react';
+import NetWorthChart from './NetWorthChart.jsx';
 import {
   filterByMonth,
   fmtINR,
@@ -19,11 +21,14 @@ export default function SavingsTab({
   holdings,
   expenses,
   incomes,
+  netWorthHistory,
   monthOptions,
   selectedMonth,
   setSelectedMonth,
   onAddIncome,
-  onDeleteIncome
+  onDeleteIncome,
+  onAddSnapshot,
+  onOpenReport
 }) {
   const [source, setSource] = useState('');
   const [amount, setAmount] = useState('');
@@ -73,26 +78,36 @@ export default function SavingsTab({
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Showing summary for</p>
           <p className="text-sm font-bold text-slate-900 dark:text-white">{formatMonthLabel(selectedMonth)}</p>
         </div>
-        <select
-          aria-label="Select savings month"
-          value={selectedMonth}
-          onChange={e => setSelectedMonth(e.target.value)}
-          className="winter-input rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium"
-        >
-          {monthOptions.map(ym => (
-            <option key={ym} value={ym}>
-              {formatMonthLabel(ym)}
-            </option>
-          ))}
-          <option value="all">All Months</option>
-        </select>
+        <div className="flex items-center gap-2 flex-wrap">
+          <select
+            aria-label="Select savings month"
+            value={selectedMonth}
+            onChange={e => setSelectedMonth(e.target.value)}
+            className="winter-input rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium"
+          >
+            {monthOptions.map(ym => (
+              <option key={ym} value={ym}>
+                {formatMonthLabel(ym)}
+              </option>
+            ))}
+            <option value="all">All Months</option>
+          </select>
+          <button
+            type="button"
+            onClick={onOpenReport}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
+            <span>Report &amp; CSV</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="frost-card rounded-3xl p-5 sm:p-6 flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Monthly Income</p>
-            <p className="tabular text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5">
+            <p className="tabular mask-money text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5">
               {fmtINR(incTotal)}
             </p>
           </div>
@@ -103,7 +118,7 @@ export default function SavingsTab({
         <div className="frost-card rounded-3xl p-5 sm:p-6 flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Monthly Expenses</p>
-            <p className="tabular text-3xl font-extrabold text-rose-600 dark:text-rose-400 mt-1.5">
+            <p className="tabular mask-money text-3xl font-extrabold text-rose-600 dark:text-rose-400 mt-1.5">
               {fmtINR(expTotal)}
             </p>
           </div>
@@ -116,7 +131,7 @@ export default function SavingsTab({
             <p className="text-xs font-semibold uppercase tracking-wider text-sky-800/75 dark:text-sky-200/80">
               Net Monthly Savings
             </p>
-            <p className="tabular text-3xl font-extrabold text-sky-800 dark:text-sky-200 mt-1.5">
+            <p className="tabular mask-money text-3xl font-extrabold text-sky-800 dark:text-sky-200 mt-1.5">
               {fmtINR(net)}
             </p>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-300/80 mt-1 tabular">
@@ -128,6 +143,8 @@ export default function SavingsTab({
           </span>
         </div>
       </div>
+
+      <NetWorthChart history={netWorthHistory} onAddSnapshot={onAddSnapshot} />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div className="xl:col-span-7 space-y-5">
@@ -227,7 +244,7 @@ export default function SavingsTab({
                       <p className="text-xs text-slate-400">{i.date}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="tabular text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="tabular mask-money text-sm font-bold text-emerald-600 dark:text-emerald-400">
                         +{fmtINR(i.amount)}
                       </span>
                       <button
@@ -269,7 +286,8 @@ export default function SavingsTab({
                     <div className="flex justify-between text-xs">
                       <span className="font-medium text-slate-700 dark:text-slate-200">{p}</span>
                       <span className="tabular font-bold">
-                        {fmtINR(val)} <span className="font-normal text-slate-400">({pct}%)</span>
+                        <span className="mask-money">{fmtINR(val)}</span>{' '}
+                        <span className="font-normal text-slate-400">({pct}%)</span>
                       </span>
                     </div>
                     <div className="w-full h-2 bg-sky-100/90 dark:bg-slate-800 rounded-full overflow-hidden">

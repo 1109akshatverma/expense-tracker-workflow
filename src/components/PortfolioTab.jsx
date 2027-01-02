@@ -167,20 +167,20 @@ export default function PortfolioTab({
             <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
               <div>
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-300/80">Current Value</p>
-                <p className="tabular text-3xl sm:text-4xl xl:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-white mt-1 leading-none">
+                <p className="tabular mask-money text-3xl sm:text-4xl xl:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-white mt-1 leading-none">
                   {fmtINR(totalCur)}
                 </p>
               </div>
               <div className="sm:border-l sm:border-sky-200/60 dark:sm:border-slate-700/60 sm:pl-6">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-300/80">Total Invested</p>
-                <p className="tabular text-2xl font-bold text-slate-700 dark:text-slate-200 mt-1.5">
+                <p className="tabular mask-money text-2xl font-bold text-slate-700 dark:text-slate-200 mt-1.5">
                   {fmtINR(totalInv)}
                 </p>
               </div>
               <div className="sm:border-l sm:border-sky-200/60 dark:sm:border-slate-700/60 sm:pl-6">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-300/80">Total P&amp;L</p>
                 <p
-                  className={`tabular text-xl sm:text-2xl font-bold mt-1.5 ${
+                  className={`tabular mask-money text-xl sm:text-2xl font-bold mt-1.5 ${
                     pnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                   }`}
                 >
@@ -219,7 +219,7 @@ export default function PortfolioTab({
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/65 dark:bg-slate-900/50 border border-sky-200/60 dark:border-slate-700/60">
               <Repeat className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
               <p className="tabular text-xs font-semibold text-slate-700 dark:text-slate-200">
-                Monthly SIP / RD: {fmtINR(totalSip)}
+                Monthly SIP / RD: <span className="mask-money">{fmtINR(totalSip)}</span>
               </p>
             </div>
           </div>
@@ -360,7 +360,7 @@ export default function PortfolioTab({
                       <h4 className="font-semibold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">
                         {h.name}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular">{subline}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular mask-money">{subline}</p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <button
@@ -384,16 +384,16 @@ export default function PortfolioTab({
                   <div className="pl-2 grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-sky-100/90 dark:border-slate-800/80 text-xs tabular">
                     <div>
                       <p className="text-slate-400">Invested</p>
-                      <p className="font-semibold text-slate-700 dark:text-slate-200 mt-0.5">{fmtINR(v.invested)}</p>
+                      <p className="mask-money font-semibold text-slate-700 dark:text-slate-200 mt-0.5">{fmtINR(v.invested)}</p>
                     </div>
                     <div>
                       <p className="text-slate-400">Current</p>
-                      <p className="font-bold text-slate-900 dark:text-white mt-0.5">{fmtINR(v.current)}</p>
+                      <p className="mask-money font-bold text-slate-900 dark:text-white mt-0.5">{fmtINR(v.current)}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-slate-400">P&amp;L</p>
                       <p
-                        className={`font-bold mt-0.5 ${
+                        className={`mask-money font-bold mt-0.5 ${
                           isPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                         }`}
                       >

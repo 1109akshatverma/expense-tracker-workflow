@@ -1,4 +1,6 @@
 import {
+  Eye,
+  EyeOff,
   Landmark,
   LogOut,
   Mic,
@@ -43,8 +45,10 @@ export function DesktopSidebar({
   syncText,
   navStatus,
   snowEnabled,
+  privacyMode,
   darkMode,
   onToggleSnow,
+  onTogglePrivacy,
   onToggleTheme,
   onOpenSettings,
   onOpenAutomation,
@@ -62,7 +66,7 @@ export function DesktopSidebar({
       : 'w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-sky-100/80 dark:hover:bg-slate-800/80 transition-all';
 
   return (
-    <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 sticky top-0 h-screen frost-header border-b-0 border-r border-sky-200/70 dark:border-slate-800/80 p-5 justify-between overflow-y-auto">
+    <aside className="no-print hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 sticky top-0 h-screen frost-header border-b-0 border-r border-sky-200/70 dark:border-slate-800/80 p-5 justify-between overflow-y-auto">
       <div className="space-y-7">
         {/* Brand */}
         <div className="flex items-center gap-3 px-1">
@@ -101,7 +105,7 @@ export function DesktopSidebar({
                 </span>
               )}
             </span>
-            <span className="tabular text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300">
+            <span className="tabular mask-money text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300">
               {fmtINR(monthExpenseTotal)}
             </span>
           </button>
@@ -190,7 +194,19 @@ export function DesktopSidebar({
               <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{syncText}</p>
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-1 pt-2 border-t border-sky-100/90 dark:border-slate-800/80">
+          <div className="grid grid-cols-5 gap-1 pt-2 border-t border-sky-100/90 dark:border-slate-800/80">
+            <button
+              type="button"
+              onClick={onTogglePrivacy}
+              title={privacyMode ? 'Show amounts' : 'Hide amounts (Privacy Mode)'}
+              className={`flex items-center justify-center p-2 rounded-lg transition-colors ${
+                privacyMode
+                  ? 'text-amber-600 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-900/40'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-sky-100/80 dark:hover:bg-slate-800'
+              }`}
+            >
+              {privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            </button>
             <button
               type="button"
               onClick={onToggleSnow}
@@ -240,15 +256,17 @@ export function MobileHeader({
   onSelectTab,
   pendingCount,
   snowEnabled,
+  privacyMode,
   darkMode,
   onToggleSnow,
+  onTogglePrivacy,
   onToggleTheme,
   onOpenAutomation,
   onOpenSettings,
   onLogout
 }) {
   return (
-    <header className="lg:hidden sticky top-0 z-30 frost-header">
+    <header className="no-print lg:hidden sticky top-0 z-30 frost-header">
       <div className="shimmer-line w-full" />
       <div className="px-4 py-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -277,6 +295,19 @@ export function MobileHeader({
           >
             <Mic className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Automate</span>
+          </button>
+          <button
+            type="button"
+            onClick={onTogglePrivacy}
+            aria-label={privacyMode ? 'Show amounts' : 'Hide amounts'}
+            title={privacyMode ? 'Show amounts' : 'Hide amounts (Privacy Mode)'}
+            className={`p-2 rounded-lg transition-colors ${
+              privacyMode
+                ? 'text-amber-600 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-900/40'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-sky-100/80 dark:hover:bg-slate-800'
+            }`}
+          >
+            {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
           <button
             type="button"
@@ -347,10 +378,16 @@ export function MobileHeader({
   );
 }
 
-export function DesktopTopBar({ activeTab, syncText, onOpenAutomation }) {
+export function DesktopTopBar({
+  activeTab,
+  syncText,
+  privacyMode,
+  onTogglePrivacy,
+  onOpenAutomation
+}) {
   const meta = PAGE_META[activeTab] || PAGE_META.portfolio;
   return (
-    <div className="hidden lg:block sticky top-0 z-20 frost-header">
+    <div className="no-print hidden lg:block sticky top-0 z-20 frost-header">
       <div className="shimmer-line w-full" />
       <div className="w-full max-w-[1600px] mx-auto px-6 xl:px-10 py-3.5 flex items-center justify-between gap-4">
         <div className="min-w-0">
@@ -360,6 +397,20 @@ export function DesktopTopBar({ activeTab, syncText, onOpenAutomation }) {
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{meta.subtitle}</p>
         </div>
         <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onTogglePrivacy}
+            title={privacyMode ? 'Show amounts' : 'Hide amounts (Privacy Mode)'}
+            aria-label={privacyMode ? 'Show amounts' : 'Hide amounts'}
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-colors ${
+              privacyMode
+                ? 'bg-amber-100/90 dark:bg-amber-950/60 border-amber-300/70 dark:border-amber-700/70 text-amber-800 dark:text-amber-200'
+                : 'bg-white/75 dark:bg-slate-800/75 border-sky-200/70 dark:border-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-slate-700'
+            }`}
+          >
+            {privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            <span>{privacyMode ? 'Hidden' : 'Hide ₹'}</span>
+          </button>
           <button
             type="button"
             onClick={onOpenAutomation}

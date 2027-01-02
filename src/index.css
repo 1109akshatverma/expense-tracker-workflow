@@ -183,3 +183,41 @@ html.dark .snowflake-wm {
   .fade-in, .frost-modal { animation: none; }
   .holding-card:hover, .btn-winter-primary:hover { transform: none; }
 }
+
+/* Privacy Mode — blurs sensitive ₹ amounts across the entire app */
+html.privacy-mode .mask-money {
+  filter: blur(7px);
+  user-select: none;
+  transition: filter 0.16s ease;
+}
+
+.mask-money {
+  transition: filter 0.16s ease;
+}
+
+/* Clean Printable Monthly Money Snapshot Report */
+@media print {
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+  }
+  canvas,
+  .no-print {
+    display: none !important;
+  }
+  .print-only-report {
+    position: static !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    backdrop-filter: none !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  html.privacy-mode .mask-money {
+    filter: none !important;
+  }
+}

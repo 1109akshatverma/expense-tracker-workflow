@@ -1,6 +1,17 @@
 import { useState } from 'react';
-import { BarChart3, Mic, Pencil, PlusCircle, Trash2 } from 'lucide-react';
+import {
+  BarChart3,
+  Check,
+  FileSpreadsheet,
+  Mic,
+  Pencil,
+  PlusCircle,
+  Search,
+  Trash2,
+  X
+} from 'lucide-react';
 import PendingReviewCard from './PendingReviewCard.jsx';
+import RecurringBillsCard from './RecurringBillsCard.jsx';
 import {
   EXPENSE_CATEGORIES,
   filterByMonth,
@@ -9,21 +20,159 @@ import {
   getTodayIsoLocal
 } from '../lib/finance.js';
 
+function ExpenseHistoryRow({ e, onUpdate, onDelete }) {
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(e.title || '');
+  const [amount, setAmount] = useState(String(e.amount || ''));
+  const [category, setCategory] = useState(
+    EXPENSE_CATEGORIES.includes(e.category) ? e.category : 'Other'
+  );
+  const [date, setDate] = useState(e.date || getTodayIsoLocal());
+
+  function startEdit() {
+    setTitle(e.title || '');
+    setAmount(String(e.amount || ''));
+    setCategory(EXPENSE_CATEGORIES.includes(e.category) ? e.category : 'Other');
+    setDate(e.date || getTodayIsoLocal());
+    setEditing(true);
+  }
+
+  function saveEdit(ev) {
+    ev.preventDefault();
+    const cleanTitle = title.trim();
+    const numAmt = Number(amount) || 0;
+    if (!cleanTitle || numAmt <= 0) return;
+    onUpdate({
+      ...e,
+      title: cleanTitle,
+      amount: numAmt,
+      category,
+      date: date || e.date
+    });
+    setEditing(false);
+  }
+
+  if (editing) {
+    return (
+      <form onSubmit={saveEdit} className="py-3 space-y-2">
+        <div className="grid grid-cols-2 sm:grid-cols-12 gap-2">
+          <input
+            type="text"
+            required
+            value={title}
+            onChange={ev => setTitle(ev.target.value)}
+            placeholder="Description"
+            className="col-span-2 sm:col-span-4 rounded-xl winter-input px-3 py-1.5 text-xs sm:text-sm"
+          />
+          <input
+            type="number"
+            min="1"
+            step="any"
+            required
+            value={amount}
+            onChange={ev => setAmount(ev.target.value)}
+            className="col-span-1 sm:col-span-2 rounded-xl winter-input px-2.5 py-1.5 text-xs sm:text-sm tabular"
+          />
+          <select
+            value={category}
+            onChange={ev => setCategory(ev.target.value)}
+            className="col-span-1 sm:col-span-3 rounded-xl winter-input px-2 py-1.5 text-xs"
+          >
+            {EXPENSE_CATEGORIES.map(c => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <input
+            type="date"
+            required
+            value={date}
+            onChange={ev => setDate(ev.target.value)}
+            className="col-span-2 sm:col-span-3 rounded-xl winter-input px-2 py-1.5 text-xs"
+          />
+        </div>
+        <div className="flex justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:bg-sky-100/70 dark:hover:bg-slate-800"
+          >
+            <X className="w-3 h-3" /> Cancel
+          </button>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"
+          >
+            <Check className="w-3 h-3" /> Save
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <div className="py-3.5 flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{e.title}</p>
+          {e.source && e.source !== 'web' && (
+            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100/85 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 uppercase">
+              {e.source}
+            </span>
+          )}
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {e.category} • {e.date}
+        </p>
+      </div>
+      <div className="flex items-center gap-1.5 shrink-0">
+        <span className="tabular mask-money text-sm font-bold text-rose-600 dark:text-rose-400 mr-1">
+          -{fmtINR(e.amount)}
+        </span>
+        <button
+          type="button"
+          onClick={startEdit}
+          aria-label="Edit expense"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/60"
+        >
+          <Pencil className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete(e.id)}
+          aria-label="Delete expense"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function ExpensesTab({
   expenses,
   pendingExpenses,
   pendingLoading,
+  recurringItems,
   monthlyBudget,
   monthOptions,
   selectedMonth,
   setSelectedMonth,
   onAddExpense,
+  onUpdateExpense,
   onDeleteExpense,
   onRefreshPending,
   onApprovePending,
   onApproveAllPending,
   onDiscardPending,
+  onAddRecurring,
+  onToggleRecurring,
+  onQueueRecurring,
+  onDeleteRecurring,
   onOpenAutomation,
+  onOpenReport,
   onEditBudget,
   titleInputRef
 }) {
@@ -32,6 +181,8 @@ export default function ExpensesTab({
   const [category, setCategory] = useState(EXPENSE_CATEGORIES[0]);
   const [date, setDate] = useState(getTodayIsoLocal());
   const [catFilter, setCatFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('newest'); // 'newest' | 'oldest' | 'highest' | 'lowest'
 
   const mExp = filterByMonth(expenses, selectedMonth);
   const total = mExp.reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -45,9 +196,26 @@ export default function ExpensesTab({
   });
   const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
 
+  const q = searchQuery.trim().toLowerCase();
   const visible = mExp
     .filter(e => catFilter === 'all' || e.category === catFilter)
-    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    .filter(e => {
+      if (!q) return true;
+      return (
+        String(e.title || '').toLowerCase().includes(q) ||
+        String(e.category || '').toLowerCase().includes(q) ||
+        String(e.source || '').toLowerCase().includes(q) ||
+        String(e.date || '').includes(q)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === 'oldest') return (a.date || '').localeCompare(b.date || '');
+      if (sortBy === 'highest') return Number(b.amount || 0) - Number(a.amount || 0);
+      if (sortBy === 'lowest') return Number(a.amount || 0) - Number(b.amount || 0);
+      return (b.date || '').localeCompare(a.date || '');
+    });
+
+  const visibleSum = visible.reduce((s, e) => s + Number(e.amount || 0), 0);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -90,21 +258,32 @@ export default function ExpensesTab({
               <p className="text-xs font-bold uppercase tracking-wider text-sky-800/70 dark:text-sky-200/75">
                 Monthly Expenditure
               </p>
-              <p className="tabular text-3xl sm:text-4xl font-extrabold mt-1">{fmtINR(total)}</p>
+              <p className="tabular mask-money text-3xl sm:text-4xl font-extrabold mt-1">{fmtINR(total)}</p>
             </div>
-            <select
-              aria-label="Select month"
-              value={selectedMonth}
-              onChange={e => setSelectedMonth(e.target.value)}
-              className="winter-input rounded-xl px-3 py-2 text-xs sm:text-sm font-medium"
-            >
-              {monthOptions.map(ym => (
-                <option key={ym} value={ym}>
-                  {formatMonthLabel(ym)}
-                </option>
-              ))}
-              <option value="all">All Months</option>
-            </select>
+            <div className="flex items-center gap-2 flex-wrap">
+              <select
+                aria-label="Select month"
+                value={selectedMonth}
+                onChange={e => setSelectedMonth(e.target.value)}
+                className="winter-input rounded-xl px-3 py-2 text-xs sm:text-sm font-medium"
+              >
+                {monthOptions.map(ym => (
+                  <option key={ym} value={ym}>
+                    {formatMonthLabel(ym)}
+                  </option>
+                ))}
+                <option value="all">All Months</option>
+              </select>
+              <button
+                type="button"
+                onClick={onOpenReport}
+                title="Monthly Report & CSV Export"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
+                <span>Report &amp; CSV</span>
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2.5">
@@ -118,7 +297,7 @@ export default function ExpensesTab({
                 className="px-3 py-1.5 rounded-xl bg-white/75 dark:bg-slate-800/75 border border-sky-200/80 dark:border-slate-700 text-xs font-semibold hover:bg-white dark:hover:bg-slate-800 transition-colors tabular inline-flex items-center gap-1.5"
               >
                 <Pencil className="w-3 h-3" />
-                Budget: <span>{fmtINR(budget)}</span>
+                Budget: <span className="mask-money">{fmtINR(budget)}</span>
               </button>
             </div>
             <div className="w-full h-3 bg-sky-100/90 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -130,9 +309,15 @@ export default function ExpensesTab({
               />
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {left >= 0
-                ? `${fmtINR(left)} remaining in your monthly budget (${pct}% used)`
-                : `${fmtINR(Math.abs(left))} over your monthly budget`}
+              {left >= 0 ? (
+                <>
+                  <span className="mask-money font-semibold">{fmtINR(left)}</span> remaining in your monthly budget ({pct}% used)
+                </>
+              ) : (
+                <>
+                  <span className="mask-money font-semibold">{fmtINR(Math.abs(left))}</span> over your monthly budget
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -235,25 +420,61 @@ export default function ExpensesTab({
         </form>
       </div>
 
+      {/* Recurring Bills & SIP Reminders */}
+      <RecurringBillsCard
+        items={recurringItems}
+        onAdd={onAddRecurring}
+        onToggleActive={onToggleRecurring}
+        onQueueNow={onQueueRecurring}
+        onDelete={onDeleteRecurring}
+      />
+
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        {/* Expense History */}
+        {/* Expense History with Search, Sort & Inline Edit */}
         <div className="xl:col-span-8 frost-card rounded-3xl overflow-hidden">
-          <div className="px-5 sm:px-6 py-4 border-b border-sky-200/60 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-bold text-slate-900 dark:text-white">Expense History</span>
-            <select
-              aria-label="Filter category"
-              value={catFilter}
-              onChange={e => setCatFilter(e.target.value)}
-              className="winter-input text-xs rounded-xl px-3 py-1.5 font-medium"
-            >
-              <option value="all">All Categories</option>
-              {EXPENSE_CATEGORIES.map(c => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+          <div className="px-5 sm:px-6 py-4 border-b border-sky-200/60 dark:border-slate-800/80 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-bold text-slate-900 dark:text-white">Expense History</span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <select
+                  aria-label="Sort expenses"
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value)}
+                  className="winter-input text-xs rounded-xl px-2.5 py-1.5 font-medium"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="highest">Highest Amount</option>
+                  <option value="lowest">Lowest Amount</option>
+                </select>
+                <select
+                  aria-label="Filter category"
+                  value={catFilter}
+                  onChange={e => setCatFilter(e.target.value)}
+                  className="winter-input text-xs rounded-xl px-2.5 py-1.5 font-medium"
+                >
+                  <option value="all">All Categories</option>
+                  {EXPENSE_CATEGORIES.map(c => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder='Search expenses (e.g., "swiggy", "amazon", "siri")...'
+                className="w-full rounded-xl winter-input pl-9 pr-3 py-2 text-xs sm:text-sm"
+              />
+            </div>
           </div>
+
           <div className="divide-y divide-sky-100/90 dark:divide-slate-800/80 px-5 sm:px-6">
             {visible.length === 0 ? (
               expenses.length > 0 && selectedMonth !== 'all' && mExp.length === 0 ? (
@@ -269,9 +490,19 @@ export default function ExpensesTab({
                   </button>
                   .
                 </p>
-              ) : mExp.length > 0 && catFilter !== 'all' ? (
+              ) : q || catFilter !== 'all' ? (
                 <p className="text-xs text-slate-400 py-8 text-center">
-                  No expenses in &quot;{catFilter}&quot; for this period.
+                  No matching expenses found.{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setCatFilter('all');
+                    }}
+                    className="underline font-semibold text-sky-600 dark:text-sky-300"
+                  >
+                    Clear filters
+                  </button>
                 </p>
               ) : (
                 <p className="text-xs text-slate-400 py-8 text-center">
@@ -280,41 +511,30 @@ export default function ExpensesTab({
               )
             ) : (
               visible.map(e => (
-                <div key={e.id} className="py-3.5 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{e.title}</p>
-                      {e.source && e.source !== 'web' && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100/85 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 uppercase">
-                          {e.source}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {e.category} • {e.date}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <span className="tabular text-sm font-bold text-rose-600 dark:text-rose-400">
-                      -{fmtINR(e.amount)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteExpense(e.id)}
-                      aria-label="Delete expense"
-                      className="p-1 rounded-lg text-slate-400 hover:text-rose-600"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
+                <ExpenseHistoryRow
+                  key={e.id}
+                  e={e}
+                  onUpdate={onUpdateExpense}
+                  onDelete={onDeleteExpense}
+                />
               ))
             )}
           </div>
+
+          {visible.length > 0 && (
+            <div className="px-5 sm:px-6 py-3 bg-sky-50/50 dark:bg-slate-900/40 border-t border-sky-100/90 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 tabular">
+              <span>
+                Showing {visible.length} of {mExp.length} expense{mExp.length === 1 ? '' : 's'}
+              </span>
+              <span className="font-bold text-slate-800 dark:text-slate-100">
+                Total: <span className="mask-money">{fmtINR(visibleSum)}</span>
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Category Breakdown */}
-        <div className="xl:col-span-4 frost-card rounded-3xl p-5 sm:p-6">
+        <div className="xl:col-span-4 frost-card rounded-3xl p-5 sm:p-6 h-fit">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">By Category</h2>
@@ -333,11 +553,17 @@ export default function ExpensesTab({
               sortedCats.map(([cat, amt]) => {
                 const catPct = total > 0 ? Math.round((amt / total) * 100) : 0;
                 return (
-                  <div key={cat} className="space-y-1.5">
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCatFilter(prev => (prev === cat ? 'all' : cat))}
+                    className="w-full text-left space-y-1.5 hover:opacity-90 transition-opacity"
+                  >
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-medium text-slate-700 dark:text-slate-200 truncate">{cat}</span>
                       <span className="tabular font-bold text-slate-900 dark:text-white shrink-0">
-                        {fmtINR(amt)} <span className="font-normal text-slate-400">({catPct}%)</span>
+                        <span className="mask-money">{fmtINR(amt)}</span>{' '}
+                        <span className="font-normal text-slate-400">({catPct}%)</span>
                       </span>
                     </div>
                     <div className="w-full h-2 bg-sky-100/90 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -346,7 +572,7 @@ export default function ExpensesTab({
                         style={{ width: `${catPct}%` }}
                       />
                     </div>
-                  </div>
+                  </button>
                 );
               })
             )}

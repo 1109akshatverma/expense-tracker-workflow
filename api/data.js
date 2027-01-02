@@ -22,6 +22,8 @@ export default async function handler(req, res) {
         holdings: Array.isArray(body.holdings) ? body.holdings : [],
         expenses: Array.isArray(body.expenses) ? body.expenses : [],
         incomes: Array.isArray(body.incomes) ? body.incomes : [],
+        recurringItems: Array.isArray(body.recurringItems) ? body.recurringItems : [],
+        netWorthHistory: Array.isArray(body.netWorthHistory) ? body.netWorthHistory : [],
         updatedAt: new Date().toISOString()
       };
       await dbSetJson(dataKey, cleanData);

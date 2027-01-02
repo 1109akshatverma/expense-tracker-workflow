@@ -11,11 +11,13 @@ import FdModal from './components/FdModal.jsx';
 import OtherModal from './components/OtherModal.jsx';
 import DataModal from './components/DataModal.jsx';
 import AutomationModal from './components/AutomationModal.jsx';
+import MonthlyReportModal from './components/MonthlyReportModal.jsx';
 import PromptModal from './components/PromptModal.jsx';
 import {
   ALLOWED_FUNDS,
   LOCAL_SESSION_KEY,
   LOCAL_USERS_KEY,
+  PRIVACY_PREF_KEY,
   SNOW_PREF_KEY,
   buildMonthOptions,
   emptyData,
@@ -24,6 +26,8 @@ import {
   filterByMonth,
   getApiBase,
   getCurrentMonthKey,
+  getHoldingValuation,
+  getTodayIsoLocal,
   parseNavDateMs,
   readLocalJson,
   sha256Hex,
@@ -59,12 +63,21 @@ export default function App() {
     return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   });
 
+  const [privacyMode, setPrivacyMode] = useState(() => {
+    try {
+      return localStorage.getItem(PRIVACY_PREF_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
   // Modals
   const [mfModal, setMfModal] = useState({ open: false, editing: null, preselectCode: '' });
   const [fdModal, setFdModal] = useState({ open: false, editing: null });
   const [otherModal, setOtherModal] = useState({ open: false, editing: null });
   const [dataModalOpen, setDataModalOpen] = useState(false);
   const [automationOpen, setAutomationOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [promptState, setPromptState] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [pendingExpenses, setPendingExpenses] = useState([]);
@@ -88,10 +101,14 @@ export default function App() {
     }, 2600);
   }, []);
 
-  // Keep <html> dark class synced with data.darkMode
+  // Keep <html> dark & privacy-mode classes synced
   useEffect(() => {
     document.documentElement.classList.toggle('dark', Boolean(data.darkMode));
   }, [data.darkMode]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('privacy-mode', Boolean(privacyMode));
+  }, [privacyMode]);
 
   // Persist user data to Vercel Cloud Redis API (PUT /api/data) or local vault fallback
   const persistData = useCallback((nextData) => {
@@ -265,6 +282,16 @@ export default function App() {
       const next = !prev;
       try {
         localStorage.setItem(SNOW_PREF_KEY, next ? '1' : '0');
+      } catch {}
+      return next;
+    });
+  }
+
+  function handleTogglePrivacy() {
+    setPrivacyMode(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem(PRIVACY_PREF_KEY, next ? '1' : '0');
       } catch {}
       return next;
     });
@@ -526,6 +553,195 @@ export default function App() {
     toast('Pending entry discarded', 'info');
   }
 
+  // Auto-queue due Recurring Bills & SIP Reminders into Pending Review (once per month!)
+  const queuePendingItems = useCallback(async (itemsToQueue) => {
+    if (!itemsToQueue || itemsToQueue.length === 0) return;
+    if (cloudRef.current) {
+      try {
+        const res = await fetch(getApiBase() + '/api/pending', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: itemsToQueue })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.pending)) setPendingExpenses(json.pending);
+          return;
+        }
+      } catch {}
+    }
+    setPendingExpenses(prev => {
+      const seen = new Set(prev.map(p => String(p.id)));
+      const fresh = itemsToQueue.filter(it => !seen.has(String(it.id)));
+      const next = [...fresh, ...prev];
+      if (!cloudRef.current && userRef.current) {
+        writeLocalJson('wf_local_pending_' + userRef.current.username, next);
+      }
+      return next;
+    });
+  }, []);
+
+  const checkRecurringDue = useCallback(async () => {
+    const activeUser = userRef.current;
+    if (!activeUser) return;
+    const items = Array.isArray(dataRef.current.recurringItems) ? dataRef.current.recurringItems : [];
+    if (!items.length) return;
+
+    const now = new Date();
+    const curMonth = getCurrentMonthKey();
+    const todayDay = now.getDate();
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const dueItems = items.filter(it => {
+      if (!it || it.active === false) return false;
+      if (it.lastQueuedMonth === curMonth) return false;
+      const dueDay = Math.min(Number(it.dayOfMonth) || 1, daysInMonth);
+      return todayDay >= dueDay;
+    });
+
+    if (!dueItems.length) return;
+    const todayIso = getTodayIsoLocal();
+    const pendingPayload = dueItems.map(it => ({
+      id: `p-rec-${it.id}-${curMonth}`,
+      title: it.title,
+      amount: Number(it.amount) || 0,
+      category: it.category || 'Other',
+      date: todayIso,
+      rawText: it.kind === 'sip' ? `Recurring SIP reminder (${it.title})` : `Recurring monthly bill (${it.title})`,
+      source: 'recurring',
+      createdAt: new Date().toISOString()
+    }));
+
+    await queuePendingItems(pendingPayload);
+    const dueIds = new Set(dueItems.map(it => it.id));
+    updateData(prev => ({
+      ...prev,
+      recurringItems: (prev.recurringItems || []).map(it =>
+        dueIds.has(it.id) ? { ...it, lastQueuedMonth: curMonth } : it
+      )
+    }));
+    toast(
+      `${dueItems.length} recurring item${dueItems.length === 1 ? '' : 's'} added to Pending Review`,
+      'info'
+    );
+  }, [queuePendingItems, updateData, toast]);
+
+  useEffect(() => {
+    if (!user) return;
+    checkRecurringDue();
+  }, [user, data.recurringItems?.length, checkRecurringDue]);
+
+  // Auto-upsert current month Net Worth snapshot whenever holdings or current month savings change
+  const currentPortfolioTotal = useMemo(
+    () => Math.round(data.holdings.reduce((s, h) => s + getHoldingValuation(h).current, 0)),
+    [data.holdings]
+  );
+
+  useEffect(() => {
+    if (!user || booting) return;
+    const curMonth = getCurrentMonthKey();
+    const curExp = filterByMonth(data.expenses, curMonth).reduce((s, e) => s + Number(e.amount || 0), 0);
+    const curInc = filterByMonth(data.incomes, curMonth).reduce((s, i) => s + Number(i.amount || 0), 0);
+    const curNetSav = Math.round(curInc - curExp);
+    const history = Array.isArray(data.netWorthHistory) ? data.netWorthHistory : [];
+    const existing = history.find(x => x.month === curMonth);
+    if (
+      currentPortfolioTotal === 0 &&
+      curInc === 0 &&
+      curExp === 0 &&
+      !existing
+    ) {
+      return;
+    }
+    if (
+      existing &&
+      Number(existing.portfolioValue) === currentPortfolioTotal &&
+      Number(existing.netSavings) === curNetSav
+    ) {
+      return;
+    }
+    const snap = {
+      month: curMonth,
+      portfolioValue: currentPortfolioTotal,
+      netSavings: curNetSav,
+      updatedAt: new Date().toISOString()
+    };
+    const nextHist = [...history.filter(x => x.month !== curMonth), snap].sort((a, b) =>
+      a.month.localeCompare(b.month)
+    );
+    updateData(prev => ({ ...prev, netWorthHistory: nextHist }));
+  }, [user, booting, currentPortfolioTotal, data.expenses, data.incomes, updateData]);
+
+  function handleAddSnapshot(month, value) {
+    const snap = {
+      month,
+      portfolioValue: Math.round(Number(value) || 0),
+      netSavings: 0,
+      updatedAt: new Date().toISOString()
+    };
+    updateData(prev => ({
+      ...prev,
+      netWorthHistory: [...(prev.netWorthHistory || []).filter(x => x.month !== month), snap].sort((a, b) =>
+        a.month.localeCompare(b.month)
+      )
+    }));
+    toast(`Snapshot saved for ${month}`);
+  }
+
+  function handleAddRecurring(item) {
+    updateData(prev => ({
+      ...prev,
+      recurringItems: [item, ...(prev.recurringItems || [])]
+    }));
+    toast(`Saved recurring ${item.kind === 'sip' ? 'SIP reminder' : 'bill'}`);
+  }
+
+  function handleToggleRecurring(id) {
+    updateData(prev => ({
+      ...prev,
+      recurringItems: (prev.recurringItems || []).map(it =>
+        it.id === id ? { ...it, active: it.active === false } : it
+      )
+    }));
+  }
+
+  async function handleQueueRecurring(item) {
+    const curMonth = getCurrentMonthKey();
+    const pendingItem = {
+      id: `p-rec-${item.id}-${Date.now()}`,
+      title: item.title,
+      amount: Number(item.amount) || 0,
+      category: item.category || 'Other',
+      date: getTodayIsoLocal(),
+      rawText: item.kind === 'sip' ? `SIP reminder (${item.title})` : `Recurring bill (${item.title})`,
+      source: 'recurring',
+      createdAt: new Date().toISOString()
+    };
+    await queuePendingItems([pendingItem]);
+    updateData(prev => ({
+      ...prev,
+      recurringItems: (prev.recurringItems || []).map(it =>
+        it.id === item.id ? { ...it, lastQueuedMonth: curMonth } : it
+      )
+    }));
+    toast(`Sent "${item.title}" to Pending Review`);
+  }
+
+  function handleDeleteRecurring(id) {
+    updateData(prev => ({
+      ...prev,
+      recurringItems: (prev.recurringItems || []).filter(it => it.id !== id)
+    }));
+    toast('Recurring item removed', 'info');
+  }
+
+  function handleUpdateExpense(updated) {
+    updateData(prev => ({
+      ...prev,
+      expenses: prev.expenses.map(e => (e.id === updated.id ? updated : e))
+    }));
+    toast('Expense updated');
+  }
+
   function handleAddExpense(entry) {
     updateData(prev => ({ ...prev, expenses: [entry, ...prev.expenses] }));
     const entryMonth = (entry.date || '').slice(0, 7);
@@ -636,7 +852,7 @@ export default function App() {
           error={authError}
         />
       ) : (
-        <div className="relative z-10 min-h-screen w-full lg:flex">
+        <div className={`relative z-10 min-h-screen w-full lg:flex ${reportOpen ? 'no-print' : ''}`}>
           <DesktopSidebar
             user={user}
             activeTab={activeTab}
@@ -648,8 +864,10 @@ export default function App() {
             syncText={syncText}
             navStatus={navStatus}
             snowEnabled={snowEnabled}
+            privacyMode={privacyMode}
             darkMode={Boolean(data.darkMode)}
             onToggleSnow={handleToggleSnow}
+            onTogglePrivacy={handleTogglePrivacy}
             onToggleTheme={handleToggleTheme}
             onOpenSettings={() => setDataModalOpen(true)}
             onOpenAutomation={() => setAutomationOpen(true)}
@@ -667,8 +885,10 @@ export default function App() {
               onSelectTab={setActiveTab}
               pendingCount={pendingExpenses.length}
               snowEnabled={snowEnabled}
+              privacyMode={privacyMode}
               darkMode={Boolean(data.darkMode)}
               onToggleSnow={handleToggleSnow}
+              onTogglePrivacy={handleTogglePrivacy}
               onToggleTheme={handleToggleTheme}
               onOpenAutomation={() => setAutomationOpen(true)}
               onOpenSettings={() => setDataModalOpen(true)}
@@ -678,6 +898,8 @@ export default function App() {
             <DesktopTopBar
               activeTab={activeTab}
               syncText={syncText}
+              privacyMode={privacyMode}
+              onTogglePrivacy={handleTogglePrivacy}
               onOpenAutomation={() => setAutomationOpen(true)}
             />
 
@@ -702,17 +924,24 @@ export default function App() {
                   expenses={data.expenses}
                   pendingExpenses={pendingExpenses}
                   pendingLoading={pendingLoading}
+                  recurringItems={data.recurringItems || []}
                   monthlyBudget={data.monthlyBudget}
                   monthOptions={monthOptions}
                   selectedMonth={selectedMonth}
                   setSelectedMonth={setSelectedMonth}
                   onAddExpense={handleAddExpense}
+                  onUpdateExpense={handleUpdateExpense}
                   onDeleteExpense={handleDeleteExpense}
                   onRefreshPending={fetchPendingExpenses}
                   onApprovePending={handleApprovePending}
                   onApproveAllPending={handleApproveAllPending}
                   onDiscardPending={handleDiscardPending}
+                  onAddRecurring={handleAddRecurring}
+                  onToggleRecurring={handleToggleRecurring}
+                  onQueueRecurring={handleQueueRecurring}
+                  onDeleteRecurring={handleDeleteRecurring}
                   onOpenAutomation={() => setAutomationOpen(true)}
+                  onOpenReport={() => setReportOpen(true)}
                   onEditBudget={handleEditBudget}
                   titleInputRef={expTitleRef}
                 />
@@ -723,11 +952,14 @@ export default function App() {
                   holdings={data.holdings}
                   expenses={data.expenses}
                   incomes={data.incomes}
+                  netWorthHistory={data.netWorthHistory || []}
                   monthOptions={monthOptions}
                   selectedMonth={selectedMonth}
                   setSelectedMonth={setSelectedMonth}
                   onAddIncome={handleAddIncome}
                   onDeleteIncome={handleDeleteIncome}
+                  onAddSnapshot={handleAddSnapshot}
+                  onOpenReport={() => setReportOpen(true)}
                 />
               )}
             </main>
@@ -783,9 +1015,24 @@ export default function App() {
           setDataModalOpen(false);
           setAutomationOpen(true);
         }}
+        onOpenReport={() => {
+          setDataModalOpen(false);
+          setReportOpen(true);
+        }}
         onExport={handleExportJson}
         onImport={handleImportJson}
         onClearAll={handleClearAll}
+      />
+
+      <MonthlyReportModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        selectedMonth={selectedMonth}
+        expenses={data.expenses}
+        incomes={data.incomes}
+        holdings={data.holdings}
+        netWorthHistory={data.netWorthHistory || []}
+        toast={toast}
       />
 
       <AutomationModal
@@ -796,7 +1043,9 @@ export default function App() {
       />
 
       <PromptModal promptState={promptState} onClose={() => setPromptState(null)} />
-      <ToastBox toasts={toasts} />
+      <div className="no-print">
+        <ToastBox toasts={toasts} />
+      </div>
     </>
   );
 }

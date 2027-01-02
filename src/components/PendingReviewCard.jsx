@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CheckCheck, Mic, RefreshCw, Send, Trash2, X } from 'lucide-react';
+import { Check, CheckCheck, Mic, RefreshCw, Repeat, Send, Trash2, X } from 'lucide-react';
 import { EXPENSE_CATEGORIES, fmtINR } from '../lib/finance.js';
 
 function PendingRow({ item, onApprove, onDiscard }) {
@@ -29,7 +29,13 @@ function PendingRow({ item, onApprove, onDiscard }) {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="ny-badge inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
-              {item.source === 'telegram' ? <Send className="w-2.5 h-2.5" /> : <Mic className="w-2.5 h-2.5" />}
+              {item.source === 'telegram' ? (
+                <Send className="w-2.5 h-2.5" />
+              ) : item.source === 'recurring' ? (
+                <Repeat className="w-2.5 h-2.5" />
+              ) : (
+                <Mic className="w-2.5 h-2.5" />
+              )}
               {item.source || 'siri'}
             </span>
             <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-sky-100/80 dark:bg-sky-950/70 text-sky-800 dark:text-sky-200">
@@ -46,7 +52,7 @@ function PendingRow({ item, onApprove, onDiscard }) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="tabular text-sm font-extrabold text-amber-700 dark:text-amber-300 mr-1">
+          <span className="tabular mask-money text-sm font-extrabold text-amber-700 dark:text-amber-300 mr-1">
             {fmtINR(item.amount)}
           </span>
           <button
@@ -143,7 +149,7 @@ export default function PendingReviewCard({
               Pending Review Inbox
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular">
-              {fmtINR(pendingTotal)} captured via Siri / Shortcuts • Not counted until approved
+              <span className="mask-money font-semibold">{fmtINR(pendingTotal)}</span> captured automatically • Not counted until approved
             </p>
           </div>
         </div>
