@@ -740,6 +740,16 @@
 
         <!-- ==================== TAB 3: SAVINGS & MONTHLY SUMMARY ==================== -->
         <section id="view-savings" class="view-panel hidden fade-in space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Showing summary for</p>
+              <p id="savActiveMonthLabel" class="text-sm font-bold text-slate-900 dark:text-white">--</p>
+            </div>
+            <select id="savMonthSelect" aria-label="Select savings month" class="winter-input rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium">
+              <option value="all">All Months</option>
+            </select>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div class="frost-card rounded-3xl p-5 sm:p-6 flex items-start justify-between gap-3">
               <div>
@@ -2360,8 +2370,11 @@
       }
 
       function populateMonthSelect() {
-        const sel = document.getElementById('expMonthSelect');
-        if (!sel) return;
+        const selects = [
+          document.getElementById('expMonthSelect'),
+          document.getElementById('savMonthSelect')
+        ].filter(Boolean);
+        if (!selects.length) return;
         const months = new Set();
         const now = new Date();
         // Always include current month and the past 5 months
@@ -2383,9 +2396,12 @@
         if (selectedMonth && selectedMonth !== 'all') months.add(selectedMonth);
 
         const sorted = Array.from(months).sort((a, b) => b.localeCompare(a));
-        sel.innerHTML = sorted.map(ym => `<option value="${ym}">${esc(formatMonthLabel(ym))}</option>`).join('') +
+        const optionsHtml = sorted.map(ym => `<option value="${ym}">${esc(formatMonthLabel(ym))}</option>`).join('') +
           `<option value="all">All Months</option>`;
-        sel.value = selectedMonth;
+        selects.forEach(sel => {
+          sel.innerHTML = optionsHtml;
+          sel.value = selectedMonth;
+        });
       }
 
       function filterMonth(items) {
@@ -2481,7 +2497,14 @@
       }
 
       function renderSavings() {
-        const mInc = filterMonth(state.incomes);
+        populateMonthSelect();
+        const activeLabel = document.getElementById('savActiveMonthLabel');
+        if (activeLabel) {
+          activeLabel.textContent = selectedMonth === 'all' ? 'All Months' : formatMonthLabel(selectedMonth);
+        }
+        const mInc = filterMonth(state.incomes)
+          .slice()
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
         const mExp = filterMonth(state.expenses);
         const incTotal = mInc.reduce((s, i) => s + Number(i.amount || 0), 0);
         const expTotal = mExp.reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -2497,7 +2520,18 @@
 
         const incEl = document.getElementById('incomeList');
         if (mInc.length === 0) {
-          incEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No income entries yet.</p>`;
+          const totalAllInc = (state.incomes || []).length;
+          if (totalAllInc > 0 && selectedMonth !== 'all') {
+            incEl.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No income entries in ${esc(formatMonthLabel(selectedMonth))}. You have ${totalAllInc} entr${totalAllInc === 1 ? 'y' : 'ies'} in other months — pick a month above or view <button type="button" id="savShowAllMonthsBtn" class="underline font-semibold text-sky-600 dark:text-sky-300">All Months</button>.</p>`;
+            const btn = document.getElementById('savShowAllMonthsBtn');
+            if (btn) btn.addEventListener('click', () => {
+              selectedMonth = 'all';
+              renderExpenses();
+              renderSavings();
+            });
+          } else {
+            incEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No income entries yet.</p>`;
+          }
         } else {
           incEl.innerHTML = mInc.map(i => `
             <div class="py-2.5 flex items-center justify-between gap-2">
@@ -2506,7 +2540,7 @@
                 <p class="text-xs text-slate-400">${esc(i.date)}</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-bold text-emerald-600 dark:text-emerald-400">+${fmtINR(i.amount)}</span>
+                <span class="tabular text-sm font-bold text-emerald-600 dark:text-emerald-400">+${fmtINR(i.amount)}</span>
                 <button data-del-inc="${i.id}" type="button" aria-label="Delete income" class="p-1 text-slate-400 hover:text-rose-600">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
@@ -2952,6 +2986,12 @@
       populateMonthSelect();
 
       document.getElementById('expMonthSelect').addEventListener('change', (e) => {
+        selectedMonth = e.target.value;
+        renderExpenses();
+        renderSavings();
+      });
+
+      document.getElementById('savMonthSelect').addEventListener('change', (e) => {
         selectedMonth = e.target.value;
         renderExpenses();
         renderSavings();
