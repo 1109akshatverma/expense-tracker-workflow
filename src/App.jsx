@@ -65,6 +65,8 @@ export default function App() {
   const [dataModalOpen, setDataModalOpen] = useState(false);
   const [promptState, setPromptState] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const [pendingExpenses, setPendingExpenses] = useState([]);
+  const [pendingLoading, setPendingLoading] = useState(false);
 
   const saveTimerRef = useRef(null);
   const expTitleRef = useRef(null);
@@ -413,6 +415,115 @@ export default function App() {
     else setOtherModal({ open: true, editing: h });
   }
 
+  const fetchPendingExpenses = useCallback(async () => {
+    const activeUser = userRef.current;
+    if (!activeUser) return;
+    if (!cloudRef.current) {
+      const localPending = readLocalJson('wf_local_pending_' + activeUser.username, []);
+      setPendingExpenses(Array.isArray(localPending) ? localPending : []);
+      return;
+    }
+    setPendingLoading(true);
+    try {
+      const res = await fetch(getApiBase() + '/api/pending', { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        setPendingExpenses(Array.isArray(json.pending) ? json.pending : []);
+      }
+    } catch {}
+    finally {
+      setPendingLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setPendingExpenses([]);
+      return;
+    }
+    fetchPendingExpenses();
+    const onFocus = () => fetchPendingExpenses();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [user, useCloudApi, fetchPendingExpenses]);
+
+  useEffect(() => {
+    if (user && activeTab === 'expenses') {
+      fetchPendingExpenses();
+    }
+  }, [user, activeTab, fetchPendingExpenses]);
+
+  async function removePendingIds(ids, clearAll = false) {
+    const idSet = new Set(ids.map(String));
+    setPendingExpenses(prev => {
+      const next = clearAll ? [] : prev.filter(p => !idSet.has(String(p.id)));
+      if (!cloudRef.current && userRef.current) {
+        writeLocalJson('wf_local_pending_' + userRef.current.username, next);
+      }
+      return next;
+    });
+    if (cloudRef.current) {
+      try {
+        if (clearAll) {
+          await fetch(getApiBase() + '/api/pending?all=1', { method: 'DELETE' });
+        } else if (ids.length === 1) {
+          await fetch(getApiBase() + `/api/pending?id=${encodeURIComponent(ids[0])}`, { method: 'DELETE' });
+        } else if (ids.length > 1) {
+          await fetch(getApiBase() + '/api/pending', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ removeIds: ids })
+          });
+        }
+      } catch {}
+    }
+  }
+
+  function handleApprovePending(id, edited) {
+    const original = pendingExpenses.find(p => p.id === id);
+    if (!original) return;
+    const entry = {
+      id: 'e-' + Date.now(),
+      title: String(edited.title || original.title || 'Quick Expense').trim(),
+      amount: Number(edited.amount ?? original.amount) || 0,
+      category: edited.category || original.category || 'Other',
+      date: edited.date || original.date,
+      source: original.source || 'siri'
+    };
+    if (entry.amount <= 0) return toast('Enter a valid amount before approving', 'err');
+    updateData(prev => ({ ...prev, expenses: [entry, ...prev.expenses] }));
+    const entryMonth = (entry.date || '').slice(0, 7);
+    if (selectedMonth !== 'all' && /^\d{4}-\d{2}$/.test(entryMonth)) {
+      setSelectedMonth(entryMonth);
+    }
+    removePendingIds([id]);
+    toast(`Approved ${entry.title}`);
+  }
+
+  function handleApproveAllPending() {
+    if (!pendingExpenses.length) return;
+    const baseTs = Date.now();
+    const newEntries = pendingExpenses.map((p, idx) => ({
+      id: `e-${baseTs}-${idx}`,
+      title: String(p.title || 'Quick Expense').trim(),
+      amount: Number(p.amount) || 0,
+      category: p.category || 'Other',
+      date: p.date,
+      source: p.source || 'siri'
+    })).filter(e => e.amount > 0);
+    const ids = pendingExpenses.map(p => p.id);
+    if (newEntries.length > 0) {
+      updateData(prev => ({ ...prev, expenses: [...newEntries, ...prev.expenses] }));
+    }
+    removePendingIds(ids, true);
+    toast(`Approved ${newEntries.length} expense${newEntries.length === 1 ? '' : 's'}`);
+  }
+
+  function handleDiscardPending(id) {
+    removePendingIds([id]);
+    toast('Pending entry discarded', 'info');
+  }
+
   function handleAddExpense(entry) {
     updateData(prev => ({ ...prev, expenses: [entry, ...prev.expenses] }));
     const entryMonth = (entry.date || '').slice(0, 7);
@@ -530,6 +641,7 @@ export default function App() {
             onSelectTab={setActiveTab}
             holdingsCount={data.holdings.length}
             monthExpenseTotal={monthExpensesTotal}
+            pendingCount={pendingExpenses.length}
             savingsRatePct={savingsRatePct}
             syncText={syncText}
             navStatus={navStatus}
@@ -550,6 +662,7 @@ export default function App() {
               user={user}
               activeTab={activeTab}
               onSelectTab={setActiveTab}
+              pendingCount={pendingExpenses.length}
               snowEnabled={snowEnabled}
               darkMode={Boolean(data.darkMode)}
               onToggleSnow={handleToggleSnow}
@@ -581,12 +694,18 @@ export default function App() {
               {activeTab === 'expenses' && (
                 <ExpensesTab
                   expenses={data.expenses}
+                  pendingExpenses={pendingExpenses}
+                  pendingLoading={pendingLoading}
                   monthlyBudget={data.monthlyBudget}
                   monthOptions={monthOptions}
                   selectedMonth={selectedMonth}
                   setSelectedMonth={setSelectedMonth}
                   onAddExpense={handleAddExpense}
                   onDeleteExpense={handleDeleteExpense}
+                  onRefreshPending={fetchPendingExpenses}
+                  onApprovePending={handleApprovePending}
+                  onApproveAllPending={handleApproveAllPending}
+                  onDiscardPending={handleDiscardPending}
                   onEditBudget={handleEditBudget}
                   titleInputRef={expTitleRef}
                 />
@@ -656,6 +775,7 @@ export default function App() {
         onExport={handleExportJson}
         onImport={handleImportJson}
         onClearAll={handleClearAll}
+        toast={toast}
       />
 
       <PromptModal promptState={promptState} onClose={() => setPromptState(null)} />

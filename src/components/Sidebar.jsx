@@ -37,6 +37,7 @@ export function DesktopSidebar({
   onSelectTab,
   holdingsCount,
   monthExpenseTotal,
+  pendingCount,
   savingsRatePct,
   syncText,
   navStatus,
@@ -92,6 +93,11 @@ export function DesktopSidebar({
             <span className="flex items-center gap-2.5">
               <Receipt className="w-4 h-4" />
               <span>Expenses</span>
+              {pendingCount > 0 && (
+                <span className="ny-badge tabular text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                  {pendingCount}
+                </span>
+              )}
             </span>
             <span className="tabular text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300">
               {fmtINR(monthExpenseTotal)}
@@ -217,6 +223,7 @@ export function MobileHeader({
   user,
   activeTab,
   onSelectTab,
+  pendingCount,
   snowEnabled,
   darkMode,
   onToggleSnow,
@@ -296,11 +303,16 @@ export function MobileHeader({
               onClick={() => onSelectTab(tab)}
               className={
                 activeTab === tab
-                  ? 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sky-900 dark:text-sky-100 shadow-sm ring-1 ring-sky-200/70 dark:ring-sky-500/30 transition-all capitalize'
-                  : 'py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-sky-800 dark:hover:text-sky-200 transition-all capitalize'
+                  ? 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sky-900 dark:text-sky-100 shadow-sm ring-1 ring-sky-200/70 dark:ring-sky-500/30 transition-all capitalize inline-flex items-center justify-center gap-1.5'
+                  : 'py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-sky-800 dark:hover:text-sky-200 transition-all capitalize inline-flex items-center justify-center gap-1.5'
               }
             >
-              {tab}
+              <span>{tab}</span>
+              {tab === 'expenses' && pendingCount > 0 && (
+                <span className="ny-badge tabular text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                  {pendingCount}
+                </span>
+              )}
             </button>
           ))}
         </nav>

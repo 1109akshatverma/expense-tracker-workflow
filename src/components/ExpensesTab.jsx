@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BarChart3, Pencil, PlusCircle, Trash2 } from 'lucide-react';
+import PendingReviewCard from './PendingReviewCard.jsx';
 import {
   EXPENSE_CATEGORIES,
   filterByMonth,
@@ -10,12 +11,18 @@ import {
 
 export default function ExpensesTab({
   expenses,
+  pendingExpenses,
+  pendingLoading,
   monthlyBudget,
   monthOptions,
   selectedMonth,
   setSelectedMonth,
   onAddExpense,
   onDeleteExpense,
+  onRefreshPending,
+  onApprovePending,
+  onApproveAllPending,
+  onDiscardPending,
   onEditBudget,
   titleInputRef
 }) {
@@ -65,6 +72,15 @@ export default function ExpensesTab({
 
   return (
     <section className="fade-in space-y-6">
+      <PendingReviewCard
+        pending={pendingExpenses}
+        loading={pendingLoading}
+        onRefresh={onRefreshPending}
+        onApprove={onApprovePending}
+        onApproveAll={onApproveAllPending}
+        onDiscard={onDiscardPending}
+      />
+
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         {/* Monthly Budget Card */}
         <div className="xl:col-span-5 frost-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5">
@@ -255,7 +271,14 @@ export default function ExpensesTab({
               visible.map(e => (
                 <div key={e.id} className="py-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{e.title}</p>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{e.title}</p>
+                      {e.source && e.source !== 'web' && (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100/85 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 uppercase">
+                          {e.source}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {e.category} • {e.date}
                     </p>

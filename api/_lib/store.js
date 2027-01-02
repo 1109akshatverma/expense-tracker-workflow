@@ -43,6 +43,50 @@ export async function dbSetJson(key, value) {
   await redisCommand(['SET', key, JSON.stringify(value)]);
 }
 
+export async function dbDelete(key) {
+  await redisCommand(['DEL', key]);
+}
+
+export async function dbIncrWithTtl(key, ttlSeconds) {
+  const count = await redisCommand(['INCR', key]);
+  if (count === 1 && ttlSeconds > 0) {
+    await redisCommand(['EXPIRE', key, ttlSeconds]);
+  }
+  return Number(count) || 0;
+}
+
+export function generateApiToken() {
+  return 'wf_' + crypto.randomBytes(24).toString('base64url');
+}
+
+export function hashApiToken(rawToken) {
+  return crypto.createHash('sha256').update(String(rawToken || '')).digest('hex');
+}
+
+export function extractBearerToken(req) {
+  const auth = String(req.headers.authorization || req.headers.Authorization || '').trim();
+  const match = auth.match(/^Bearer\s+(.+)$/i);
+  if (match && match[1]) return match[1].trim();
+  const headerTok = String(req.headers['x-api-token'] || '').trim();
+  return headerTok || null;
+}
+
+export async function resolveUserByToken(rawToken) {
+  if (!rawToken || !rawToken.startsWith('wf_')) return null;
+  const hash = hashApiToken(rawToken);
+  const record = await dbGetJson(`wf:token:${hash}`);
+  if (!record || !record.username) return null;
+  // Confirm user still has this token hash active
+  const meta = await dbGetJson(`wf:user-token:${record.username}`);
+  if (!meta || meta.hash !== hash) return null;
+  return { username: record.username, hash, meta };
+}
+
+export async function checkRateLimit(bucketKey, maxPerWindow = 30, windowSeconds = 60) {
+  const count = await dbIncrWithTtl(bucketKey, windowSeconds);
+  return { allowed: count <= maxPerWindow, count };
+}
+
 function getSessionSecret() {
   return process.env.SESSION_SECRET || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || 'wealthflow-change-me';
 }
