@@ -195,6 +195,60 @@ html.privacy-mode .mask-money {
   transition: filter 0.16s ease;
 }
 
+/* Mobile-only iOS Safari & Home Screen web-app polish (desktop >=1024px untouched) */
+@media (max-width: 1023px) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Prevent iOS Safari auto-zoom when tapping inputs/selects */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .frost-bottom-nav {
+    background: rgba(248, 251, 255, 0.88);
+    border-top: 1px solid rgba(186, 224, 253, 0.8);
+    box-shadow: 0 -8px 28px -12px rgba(14, 58, 110, 0.16);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  html.dark .frost-bottom-nav {
+    background: rgba(7, 16, 35, 0.90);
+    border-top: 1px solid rgba(148, 197, 255, 0.16);
+    box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.6);
+  }
+
+  .sheet-slide-up {
+    animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes sheetUp {
+    from { opacity: 0.4; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* Hide scrollbars on mobile horizontal filter strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Clean Printable Monthly Money Snapshot Report */
 @media print {
   body {

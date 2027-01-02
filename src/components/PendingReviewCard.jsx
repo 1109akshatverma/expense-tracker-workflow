@@ -25,7 +25,7 @@ function PendingRow({ item, onApprove, onDiscard }) {
 
   return (
     <div className="py-3.5 space-y-2.5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-start sm:justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="ny-badge inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
@@ -43,43 +43,45 @@ function PendingRow({ item, onApprove, onDiscard }) {
             </span>
             <span className="text-[11px] text-slate-400 tabular">{item.date}</span>
           </div>
-          <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.title}</p>
+          <p className="text-[15px] sm:text-sm font-bold text-slate-900 dark:text-white break-words sm:truncate">{item.title}</p>
           {item.rawText && item.rawText.toLowerCase() !== String(item.title || '').toLowerCase() && (
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 italic truncate">
+            <p className="text-xs sm:text-[11px] text-slate-500 dark:text-slate-400 italic break-words sm:truncate">
               &ldquo;{item.rawText}&rdquo;
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="tabular mask-money text-sm font-extrabold text-amber-700 dark:text-amber-300 mr-1">
+        <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0">
+          <span className="tabular mask-money text-base sm:text-sm font-extrabold text-amber-700 dark:text-amber-300 sm:mr-1">
             {fmtINR(item.amount)}
           </span>
-          <button
-            type="button"
-            onClick={() => setEditing(v => !v)}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors"
-          >
-            {editing ? 'Close' : 'Edit'}
-          </button>
-          <button
-            type="button"
-            onClick={() => (editing ? handleApproveEdited() : onApprove(item.id, item))}
-            title="Approve & add to expenses"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors"
-          >
-            <Check className="w-3.5 h-3.5" />
-            <span>Approve</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onDiscard(item.id)}
-            title="Discard"
-            aria-label="Discard pending expense"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/80 dark:hover:bg-rose-950/50 transition-colors"
-          >
-            {editing ? <X className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setEditing(v => !v)}
+              className="px-3 sm:px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs sm:text-[11px] font-semibold bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors"
+            >
+              {editing ? 'Close' : 'Edit'}
+            </button>
+            <button
+              type="button"
+              onClick={() => (editing ? handleApproveEdited() : onApprove(item.id, item))}
+              title="Approve & add to expenses"
+              className="inline-flex items-center gap-1.5 sm:gap-1 px-3.5 sm:px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs sm:text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors"
+            >
+              <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              <span>Approve</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onDiscard(item.id)}
+              title="Discard"
+              aria-label="Discard pending expense"
+              className="p-2 sm:p-1.5 rounded-xl sm:rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/80 dark:hover:bg-rose-950/50 transition-colors"
+            >
+              {editing ? <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -154,22 +156,22 @@ export default function PendingReviewCard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="w-full sm:w-auto flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onRefresh}
             disabled={loading}
             title="Check for new Siri entries"
-            className="p-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
+            className="p-2.5 sm:p-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             type="button"
             onClick={onApproveAll}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-3 py-2.5 sm:py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors"
           >
-            <CheckCheck className="w-3.5 h-3.5" />
+            <CheckCheck className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             <span>Approve All</span>
           </button>
         </div>

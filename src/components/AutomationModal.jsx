@@ -126,8 +126,8 @@ export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-md p-4">
-      <div className="frost-modal rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-5 max-h-[92vh] overflow-y-auto relative">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-md p-0 sm:p-4">
+      <div className="frost-modal sheet-slide-up rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-5 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-5 max-h-[92vh] overflow-y-auto relative">
         <div className="shimmer-line -mx-5 sm:-mx-6 -mt-5 sm:-mt-6 mb-1" />
 
         {/* Header */}
@@ -156,9 +156,9 @@ export default function AutomationModal({ open, useCloudApi, onClose, toast }) {
             type="button"
             onClick={onClose}
             aria-label="Close automation guide"
-            className="p-1.5 rounded-lg text-slate-400 hover:bg-sky-100/80 dark:hover:bg-slate-800 shrink-0"
+            className="p-2.5 sm:p-1.5 rounded-xl sm:rounded-lg text-slate-400 hover:bg-sky-100/80 dark:hover:bg-slate-800 shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5 sm:w-4 sm:h-4" />
           </button>
         </div>
 

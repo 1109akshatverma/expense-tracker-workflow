@@ -105,10 +105,10 @@ export default function NetWorthChart({ history = [], onAddSnapshot }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="w-full sm:w-auto flex flex-wrap items-center gap-2">
           {deltaTotal !== null && (
             <span
-              className={`tabular mask-money text-xs font-bold px-2.5 py-1 rounded-xl ${
+              className={`tabular mask-money text-xs font-bold px-2.5 py-1.5 sm:py-1 rounded-xl ${
                 deltaTotal >= 0
                   ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                   : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
@@ -121,9 +121,9 @@ export default function NetWorthChart({ history = [], onAddSnapshot }) {
           <button
             type="button"
             onClick={() => setShowAdd(v => !v)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-1 px-3 py-2.5 sm:py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             <span>Log Past Month</span>
           </button>
         </div>
@@ -180,7 +180,7 @@ export default function NetWorthChart({ history = [], onAddSnapshot }) {
         <div className="w-full overflow-x-auto">
           <svg
             viewBox={`0 0 ${W} ${H}`}
-            className="w-full min-w-[420px] h-52 mask-money"
+            className="w-full min-w-[320px] sm:min-w-[420px] h-48 sm:h-52 mask-money"
             onMouseLeave={() => setHoverIdx(null)}
           >
             <defs>

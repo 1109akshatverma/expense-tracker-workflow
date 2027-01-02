@@ -112,40 +112,42 @@ function ExpenseHistoryRow({ e, onUpdate, onDelete }) {
   }
 
   return (
-    <div className="py-3.5 flex items-center justify-between gap-3">
+    <div className="py-4 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
       <div className="min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{e.title}</p>
+          <p className="text-[15px] sm:text-sm font-semibold text-slate-900 dark:text-white break-words sm:truncate">{e.title}</p>
           {e.source && e.source !== 'web' && (
             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100/85 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 uppercase">
               {e.source}
             </span>
           )}
         </div>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           {e.category} • {e.date}
         </p>
       </div>
-      <div className="flex items-center gap-1.5 shrink-0">
-        <span className="tabular mask-money text-sm font-bold text-rose-600 dark:text-rose-400 mr-1">
+      <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-1.5 shrink-0 pt-1 sm:pt-0">
+        <span className="tabular mask-money text-base sm:text-sm font-bold text-rose-600 dark:text-rose-400 sm:mr-1">
           -{fmtINR(e.amount)}
         </span>
-        <button
-          type="button"
-          onClick={startEdit}
-          aria-label="Edit expense"
-          className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/60"
-        >
-          <Pencil className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(e.id)}
-          aria-label="Delete expense"
-          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={startEdit}
+            aria-label="Edit expense"
+            className="p-2.5 sm:p-1.5 rounded-xl sm:rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/60"
+          >
+            <Pencil className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(e.id)}
+            aria-label="Delete expense"
+            className="p-2.5 sm:p-1.5 rounded-xl sm:rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+          >
+            <Trash2 className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -260,12 +262,12 @@ export default function ExpensesTab({
               </p>
               <p className="tabular mask-money text-3xl sm:text-4xl font-extrabold mt-1">{fmtINR(total)}</p>
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="w-full sm:w-auto grid grid-cols-2 sm:flex sm:items-center gap-2">
               <select
                 aria-label="Select month"
                 value={selectedMonth}
                 onChange={e => setSelectedMonth(e.target.value)}
-                className="winter-input rounded-xl px-3 py-2 text-xs sm:text-sm font-medium"
+                className="winter-input rounded-xl px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-medium w-full sm:w-auto"
               >
                 {monthOptions.map(ym => (
                   <option key={ym} value={ym}>
@@ -278,9 +280,9 @@ export default function ExpensesTab({
                 type="button"
                 onClick={onOpenReport}
                 title="Monthly Report & CSV Export"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" />
+                <FileSpreadsheet className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-sky-600 dark:text-sky-300" />
                 <span>Report &amp; CSV</span>
               </button>
             </div>
@@ -411,7 +413,7 @@ export default function ExpensesTab({
             <div className="sm:col-span-2 lg:col-span-4 flex items-end">
               <button
                 type="submit"
-                className="w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold py-2.5 px-4 shadow-sm transition-colors"
+                className="w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold py-3 sm:py-2.5 px-4 shadow-sm transition-colors"
               >
                 + Add Expense
               </button>
@@ -433,14 +435,14 @@ export default function ExpensesTab({
         {/* Expense History with Search, Sort & Inline Edit */}
         <div className="xl:col-span-8 frost-card rounded-3xl overflow-hidden">
           <div className="px-5 sm:px-6 py-4 border-b border-sky-200/60 dark:border-slate-800/80 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-2">
               <span className="text-sm font-bold text-slate-900 dark:text-white">Expense History</span>
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
                 <select
                   aria-label="Sort expenses"
                   value={sortBy}
                   onChange={e => setSortBy(e.target.value)}
-                  className="winter-input text-xs rounded-xl px-2.5 py-1.5 font-medium"
+                  className="winter-input text-xs rounded-xl px-3 sm:px-2.5 py-2.5 sm:py-1.5 font-medium w-full sm:w-auto"
                 >
                   <option value="newest">Newest First</option>
                   <option value="oldest">Oldest First</option>
@@ -451,7 +453,7 @@ export default function ExpensesTab({
                   aria-label="Filter category"
                   value={catFilter}
                   onChange={e => setCatFilter(e.target.value)}
-                  className="winter-input text-xs rounded-xl px-2.5 py-1.5 font-medium"
+                  className="winter-input text-xs rounded-xl px-3 sm:px-2.5 py-2.5 sm:py-1.5 font-medium w-full sm:w-auto"
                 >
                   <option value="all">All Categories</option>
                   {EXPENSE_CATEGORIES.map(c => (
@@ -464,13 +466,13 @@ export default function ExpensesTab({
             </div>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder='Search expenses (e.g., "swiggy", "amazon", "siri")...'
-                className="w-full rounded-xl winter-input pl-9 pr-3 py-2 text-xs sm:text-sm"
+                className="w-full rounded-xl winter-input pl-10 sm:pl-9 pr-3 py-2.5 sm:py-2 text-xs sm:text-sm"
               />
             </div>
           </div>

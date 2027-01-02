@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SnowCanvas from './components/SnowCanvas.jsx';
 import ToastBox from './components/ToastBox.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
-import { DesktopSidebar, DesktopTopBar, MobileHeader } from './components/Sidebar.jsx';
+import { DesktopSidebar, DesktopTopBar, MobileBottomNav, MobileHeader, MobileMenuSheet } from './components/Sidebar.jsx';
 import PortfolioTab from './components/PortfolioTab.jsx';
 import ExpensesTab from './components/ExpensesTab.jsx';
 import SavingsTab from './components/SavingsTab.jsx';
@@ -78,6 +78,7 @@ export default function App() {
   const [dataModalOpen, setDataModalOpen] = useState(false);
   const [automationOpen, setAutomationOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [promptState, setPromptState] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [pendingExpenses, setPendingExpenses] = useState([]);
@@ -882,17 +883,11 @@ export default function App() {
             <MobileHeader
               user={user}
               activeTab={activeTab}
-              onSelectTab={setActiveTab}
-              pendingCount={pendingExpenses.length}
-              snowEnabled={snowEnabled}
+              syncText={syncText}
               privacyMode={privacyMode}
-              darkMode={Boolean(data.darkMode)}
-              onToggleSnow={handleToggleSnow}
               onTogglePrivacy={handleTogglePrivacy}
-              onToggleTheme={handleToggleTheme}
               onOpenAutomation={() => setAutomationOpen(true)}
-              onOpenSettings={() => setDataModalOpen(true)}
-              onLogout={handleLogout}
+              onOpenMenu={() => setMobileMenuOpen(true)}
             />
 
             <DesktopTopBar
@@ -903,7 +898,7 @@ export default function App() {
               onOpenAutomation={() => setAutomationOpen(true)}
             />
 
-            <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 xl:px-10 py-5 lg:py-7 pb-16 space-y-6">
+            <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 xl:px-10 pt-5 lg:py-7 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-16 space-y-6">
               {activeTab === 'portfolio' && (
                 <PortfolioTab
                   holdings={data.holdings}
@@ -963,9 +958,36 @@ export default function App() {
                 />
               )}
             </main>
+
+            <MobileBottomNav
+              activeTab={activeTab}
+              onSelectTab={(tab) => {
+                setActiveTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              pendingCount={pendingExpenses.length}
+            />
           </div>
         </div>
       )}
+
+      <MobileMenuSheet
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        user={user}
+        syncText={syncText}
+        snowEnabled={snowEnabled}
+        privacyMode={privacyMode}
+        darkMode={Boolean(data.darkMode)}
+        onToggleSnow={handleToggleSnow}
+        onTogglePrivacy={handleTogglePrivacy}
+        onToggleTheme={handleToggleTheme}
+        onRefreshNav={handleRefreshNav}
+        onOpenReport={() => setReportOpen(true)}
+        onOpenAutomation={() => setAutomationOpen(true)}
+        onOpenSettings={() => setDataModalOpen(true)}
+        onLogout={handleLogout}
+      />
 
       {/* Modals */}
       <MfModal

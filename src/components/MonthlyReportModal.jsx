@@ -41,8 +41,8 @@ export default function MonthlyReportModal({
   const labelSlug = selectedMonth === 'all' ? 'all-months' : selectedMonth;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-md p-4 print:static print:block print:bg-white print:backdrop-blur-none print:p-0">
-      <div className="frost-modal print-only-report rounded-3xl max-w-2xl w-full p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-md p-0 sm:p-4 print:static print:block print:bg-white print:backdrop-blur-none print:p-0">
+      <div className="frost-modal sheet-slide-up print-only-report rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 sm:p-7 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pb-7 space-y-5 max-h-[92vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-3 border-b border-sky-200/70 dark:border-slate-700/70 pb-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-sky-700 dark:text-sky-300">
@@ -68,9 +68,9 @@ export default function MonthlyReportModal({
               type="button"
               onClick={onClose}
               aria-label="Close report"
-              className="p-1.5 rounded-lg text-slate-400 hover:bg-sky-100/80 dark:hover:bg-slate-800"
+              className="p-2.5 sm:p-1.5 rounded-xl sm:rounded-lg text-slate-400 hover:bg-sky-100/80 dark:hover:bg-slate-800"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5 sm:w-4 sm:h-4" />
             </button>
           </div>
         </div>

@@ -60,9 +60,9 @@ export default function RecurringBillsCard({
         <button
           type="button"
           onClick={() => setExpanded(v => !v)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold btn-winter-primary text-white"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-3 py-2.5 sm:py-1.5 rounded-xl text-xs font-semibold btn-winter-primary text-white"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           <span>{expanded ? 'Close Form' : 'Add Recurring'}</span>
         </button>
       </div>
@@ -169,7 +169,7 @@ export default function RecurringBillsCard({
             return (
               <div
                 key={item.id}
-                className={`py-3 flex flex-wrap items-center justify-between gap-3 ${
+                className={`py-3.5 sm:py-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 ${
                   item.active === false ? 'opacity-55' : ''
                 }`}
               >
@@ -185,7 +185,7 @@ export default function RecurringBillsCard({
                       <Repeat className="w-2.5 h-2.5" />
                       {item.kind === 'sip' ? 'SIP' : 'Bill'}
                     </span>
-                    <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                    <span className="text-sm sm:text-xs font-bold text-slate-900 dark:text-white truncate">
                       {item.title}
                     </span>
                     {queuedThisMonth && (
@@ -194,40 +194,42 @@ export default function RecurringBillsCard({
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular">
+                  <p className="text-xs sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular">
                     Every month on day {item.dayOfMonth} • {item.category}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="tabular mask-money text-sm font-bold text-slate-800 dark:text-slate-100 mr-1.5">
+                <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
+                  <span className="tabular mask-money text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 sm:mr-1.5">
                     {fmtINR(item.amount)}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => onQueueNow(item)}
-                    title="Send to Pending Review now"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200/70 dark:border-sky-800/60 text-sky-800 dark:text-sky-200 hover:bg-sky-200/70 transition-colors"
-                  >
-                    <Send className="w-3 h-3" />
-                    <span>Queue Now</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onToggleActive(item.id)}
-                    title={item.active === false ? 'Resume auto-reminder' : 'Pause auto-reminder'}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800"
-                  >
-                    {item.active === false ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(item.id)}
-                    aria-label="Delete recurring item"
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onQueueNow(item)}
+                      title="Send to Pending Review now"
+                      className="inline-flex items-center gap-1.5 sm:gap-1 px-3 sm:px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs sm:text-[11px] font-semibold bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200/70 dark:border-sky-800/60 text-sky-800 dark:text-sky-200 hover:bg-sky-200/70 transition-colors"
+                    >
+                      <Send className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+                      <span>Queue Now</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleActive(item.id)}
+                      title={item.active === false ? 'Resume auto-reminder' : 'Pause auto-reminder'}
+                      className="p-2.5 sm:p-1.5 rounded-xl sm:rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800"
+                    >
+                      {item.active === false ? <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Pause className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(item.id)}
+                      aria-label="Delete recurring item"
+                      className="p-2.5 sm:p-1.5 rounded-xl sm:rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+                    >
+                      <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             );
