@@ -1,24 +1,19 @@
-# WealthFlow — Deploy to Vercel (Private Login + Cloud Database)
+# WealthFlow (React + Vercel + Upstash Redis)
 
-This project is a zero-dependency full-stack web app for Vercel with:
-- Private **Name / Username / Password** authentication (`scrypt` password hashing + `HttpOnly` signed session cookies)
-- Per-user cloud persistence via **Upstash Redis** (free tier on Vercel Storage)
-- Server-side **Live AMFI NAV proxy** (`/api/nav`) for your 5 Zerodha Coin Direct Growth mutual funds (`145137`, `120403`, `118955`, `119800`, `118632`)
-- Auto-accruing **FD / RD**, **Expenses**, and **Monthly Savings** tracking
+Full React (Vite + Tailwind CSS + Lucide) migration of WealthFlow using the **exact same Vercel serverless `/api` routes, session cookie (`wf_session`), and Redis key schema (`wf:user:{username}`, `wf:data:{username}`)** so your existing production database and data remain 100% intact.
 
-## 3-Step Vercel Deployment
+## Local Development
+```bash
+npm install
+npm run dev
+```
 
-### 1. Push to GitHub (or use Vercel CLI)
-Unzip `wealthflow-vercel.zip` and either:
-- Upload the folder to a private GitHub repository and import it in [vercel.com/new](https://vercel.com/new), **or**
-- Run `npx vercel` inside the unzipped folder.
+## Production Build
+```bash
+npm run build
+```
 
-### 2. Connect Free Database in Vercel (2 clicks)
-1. Open your project in the **Vercel Dashboard**.
-2. Go to **Storage** → **Create Database** → choose **Upstash Redis** (Free tier) and connect it to your project.
-   - Vercel automatically injects `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`).
-3. *(Recommended)* Go to **Settings → Environment Variables** and add `SESSION_SECRET` set to any long random string.
-
-### 3. Redeploy & Create Your Account
-1. Trigger a **Redeploy** from the Vercel Deployments tab so the new environment variables take effect.
-2. Open your live `.vercel.app` URL, click **Create Account**, enter your **Name**, **Username**, and **Password**, and start adding your Coin units, FD/RDs, and expenses. Your data is private to your login and syncs automatically across your phone and laptop.
+## Deploying to Your Existing Vercel Project
+1. Keep the same Vercel project and Upstash Redis connection (`KV_REST_API_URL` / `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`, plus `SESSION_SECRET`).
+2. Either set **Root Directory** to `react` in Vercel Project Settings, or push the contents of this `react/` folder to your repo root.
+3. Redeploy — all existing users, mutual fund entries, FD/RDs, expenses, and income records load straight from Redis untouched.
